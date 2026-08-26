@@ -1,0 +1,66 @@
+---
+import LatexMark from "@/components/LatexMark.astro";
+import Base from "@/layouts/Base.astro";
+import { kit } from "@/data/site";
+---
+
+<Base
+  title="Uses"
+  description="What I actually run: Omarchy, Ghostty, fish, Neovim, jj."
+  file="uses.toml"
+>
+  <h1>Uses</h1>
+  <p class="lede">
+    What I actually run. <a href="https://github.com/calebdw/dotfiles">dotfiles</a>.
+  </p>
+
+  <div class="uses-toml" aria-label="config">
+    {
+      kit.map((group) => (
+        <section>
+          <p class="uses-section">[{group.section}]</p>
+          <dl>
+            {group.items.map((item) => (
+              <div id={`use-${group.section}-${item.key}`}>
+                <dt>{item.key}</dt>
+                <span class="eq">=</span>
+                <dd>
+                  {"parts" in item ? (
+                    <>
+                      {"["}
+                      {item.parts.map((part, i) => (
+                        <>
+                          {i > 0 ? ", " : ""}
+                          {"href" in part && part.href ? (
+                            <a href={part.href}>"{part.label}"</a>
+                          ) : (
+                            <span class="s">"{part.label}"</span>
+                          )}
+                        </>
+                      ))}
+                      {"]"}
+                    </>
+                  ) : "href" in item && item.href ? (
+                    <a href={item.href}>
+                      {"mark" in item && item.mark === "latex" ? (
+                        <>
+                          {'"'}
+                          <LatexMark />
+                          {'"'}
+                        </>
+                      ) : (
+                        `"${item.value}"`
+                      )}
+                    </a>
+                  ) : (
+                    <span class="s">"{item.value}"</span>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))
+    }
+  </div>
+</Base>

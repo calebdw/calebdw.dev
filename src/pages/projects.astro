@@ -1,0 +1,62 @@
+---
+import Base from "@/layouts/Base.astro";
+import { contributions, languages, packages, rfcs, slug } from "@/data/site";
+---
+
+<Base
+  title="Projects"
+  description="Work I maintain, and the patches elsewhere."
+  file="projects.md"
+>
+  <h1>Projects</h1>
+  <p class="lede">Work I maintain, and the patches elsewhere.</p>
+  <ul class="langs" aria-label="languages">
+    {languages.map((lang) => <li>{lang}</li>)}
+  </ul>
+
+  <h2>maintain</h2>
+  <div class="cards two">
+    {
+      packages.map((pkg) => (
+        <a class="card" id={`pkg-${slug(pkg.name)}`} href={pkg.homepage ?? pkg.href}>
+          <h3>{pkg.name}</h3>
+          <p>{pkg.blurb}</p>
+          <ul class="tags">
+            {pkg.tags.map((tag) => (
+              <li>#{tag}</li>
+            ))}
+          </ul>
+        </a>
+      ))
+    }
+  </div>
+
+  <h2>contributions</h2>
+  <div class="cards two">
+    {
+      contributions.map((item) => (
+        <a class="card" id={`oss-${slug(item.name)}`} href={item.href}>
+          <h3>{item.name}</h3>
+          <p>{item.blurb}</p>
+          <ul class="tags">
+            {item.tags.map((tag) => (
+              <li>#{tag}</li>
+            ))}
+          </ul>
+        </a>
+      ))
+    }
+  </div>
+
+  <h2>php rfcs</h2>
+  <ul class="cv-list">
+    {
+      rfcs.map((item) => (
+        <li id={`rfc-${slug(item.name)}`}>
+          <a href={item.href}>{item.name}</a>
+          <span class="cv-date">{item.status} · {item.dates}</span>
+        </li>
+      ))
+    }
+  </ul>
+</Base>

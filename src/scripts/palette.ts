@@ -1,0 +1,703 @@
+type Entry = {
+  id: string;
+  label: string;
+  hint: string;
+  href: string;
+  hay?: string;
+};
+
+const LEADER_MS = 700;
+
+const readList = (id: string) =>
+  JSON.parse(document.getElementById(id)?.textContent ?? "[]") as Entry[];
+
+const pathOf = (href: string) => href.replace(/\/$/, "") || "/";
+
+const hide = (el: Element | null, on = true) => {
+  if (el instanceof HTMLElement) el.hidden = on;
+};
+
+const isOpen = (el: Element | null) => el instanceof HTMLElement && !el.hidden;
+
+export function initPalette() {
+  const root = document.getElementById("palette");
+  const help = document.getElementById("help");
+  const health = document.getElementById("health");
+  const input = document.getElementById("palette-input");
+  const list = document.getElementById("palette-list");
+  const status = document.querySelector("[data-statusline]");
+  const modeEl = status?.querySelector(".mode");
+  const label = document.getElementById("palette-label");
+  const commands = readList("palette-commands");
+  const hits = readList("palette-hits");
+  const buffers = readList("palette-buffers");
+
+  if (
+    !(root instanceof HTMLElement) ||
+    !(input instanceof HTMLInputElement) ||
+    !(list instanceof HTMLElement)
+  ) {
+    return;
+  }
+
+  let index = 0;
+  let mode: "cmd" | "search" = "cmd";
+  let shown: Entry[] = [];
+  let pendingY = false;
+  let pendingG = false;
+  let pendingZ = false;
+  let count = 0;
+
+  const entryKey = "entry-ref";
+  if (sessionStorage.getItem(entryKey) === null) {
+    let from = "";
+    try {
+      if (document.referrer) {
+        const ref = new URL(document.referrer);
+        if (ref.origin !== window.location.origin) from = document.referrer;
+      }
+    } catch {
+      from = "";
+    }
+    sessionStorage.setItem(entryKey, from);
+  }
+
+  const clearPending = () => {
+    pendingY = false;
+    pendingG = false;
+    pendingZ = false;
+    count = 0;
+  };
+
+  const arm = (which: "y" | "g" | "z") => {
+    pendingY = which === "y";
+    pendingG = which === "g";
+    pendingZ = which === "z";
+    window.setTimeout(() => {
+      if (which === "y") pendingY = false;
+      if (which === "g") pendingG = false;
+      if (which === "z") pendingZ = false;
+    }, LEADER_MS);
+  };
+
+  const takeCount = () => {
+    const n = count;
+    count = 0;
+    return n;
+  };
+
+  const bang = () => /!$/.test(input.value.trim());
+
+  const fuzzy = (query: string, text: string) => {
+    const q = query.toLowerCase();
+    const t = text.toLowerCase();
+    if (!q) return 1;
+    const direct = t.indexOf(q);
+    if (direct !== -1) {
+      return 800 - direct + (direct === 0 ? 80 : 0) + (t.length === q.length ? 40 : 0);
+    }
+    let ti = 0;
+    let score = 0;
+    let run = 0;
+    for (const ch of q) {
+      const at = t.indexOf(ch, ti);
+      if (at === -1) return null;
+      run = at === ti ? run + 1 : 0;
+      score += 8 + run * 18;
+      if (at === 0 || /[\s\-_/.:]/.test(t[at - 1] ?? "")) score += 24;
+      ti = at + 1;
+    }
+    return score - ti * 0.15;
+  };
+
+  const rank = (pool: Entry[], query: string) => {
+    const needle = query.replace(/^:/, "").replace(/!$/, "").toLowerCase();
+    return pool
+      .map((entry) => {
+        const score = fuzzy(query, `${entry.label} ${entry.hint} ${entry.hay ?? ""}`);
+        if (score === null) return null;
+        const name = entry.label.replace(/^:/, "").toLowerCase();
+        let boost = score;
+        if (entry.id === needle || name === needle) boost += 4000;
+        else if (name.startsWith(needle)) boost += 800;
+        if (entry.id === "h" && needle && "help".startsWith(needle)) boost += 5000;
+        if (entry.id === "checkhealth" && needle && "checkhealth".startsWith(needle)) boost += 3500;
+        return { entry, score: boost };
+      })
+      .filter((row) => row !== null)
+      .sort((a, b) => b.score - a.score)
+      .map((row) => row.entry);
+  };
+
+  const paint = () => {
+    list.replaceChildren();
+    shown.forEach((entry, i) => {
+      const row = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "palette-item";
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", i === index ? "true" : "false");
+      btn.tabIndex = -1;
+      btn.dataset.href = entry.href;
+      btn.innerHTML = `${entry.label}<span>${entry.hint}</span>`;
+      btn.addEventListener("click", () => go(entry));
+      row.append(btn);
+      list.append(row);
+      if (i === index) btn.scrollIntoView({ block: "nearest" });
+    });
+  };
+
+  const move = (delta: number) => {
+    const n = Math.max(shown.length, 1);
+    index = (index + delta + n) % n;
+    paint();
+  };
+
+  const rot13 = (value: string) =>
+    value.replace(/[a-z]/gi, (ch) => {
+      const base = ch <= "Z" ? 65 : 97;
+      return String.fromCharCode(base + ((ch.charCodeAt(0) - base + 13) % 26));
+    });
+
+  const lineH = () => {
+    const main = document.getElementById("content");
+    const lh = parseFloat(getComputedStyle(main ?? document.body).lineHeight);
+    return Number.isFinite(lh) && lh > 0 ? lh : 24;
+  };
+
+  const lineCount = () => Math.max(1, Math.round(document.documentElement.scrollHeight / lineH()));
+
+  const gotoLine = (n: number) => {
+    const lines = lineCount();
+    window.scrollTo(0, (Math.min(Math.max(1, n), lines) - 1) * lineH());
+  };
+
+  const maxY = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+  const rot13Page = () => {
+    const skip = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "INPUT", "SELECT"]);
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const el = node.parentElement;
+        if (!el || skip.has(el.tagName) || el.closest("script, style, textarea, input, select")) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    });
+    const nodes: Text[] = [];
+    for (let node = walk.nextNode(); node; node = walk.nextNode()) nodes.push(node as Text);
+    for (const node of nodes) node.nodeValue = rot13(node.nodeValue ?? "");
+    document.documentElement.classList.toggle("is-rot13");
+  };
+
+  const file = status instanceof HTMLElement ? (status.dataset.file ?? "file") : "file";
+  const toasts = document.getElementById("notify");
+
+  const close = () => {
+    root.hidden = true;
+    status?.classList.remove("is-insert");
+    if (modeEl) modeEl.textContent = "NORMAL";
+  };
+
+  const flashMid = (msg: string, err = false) => {
+    close();
+    if (!(toasts instanceof HTMLElement)) return;
+    const item = document.createElement("div");
+    item.className = err ? "notify-item is-err" : "notify-item";
+    item.setAttribute("role", err ? "alert" : "status");
+    const title = document.createElement("p");
+    title.className = "notify-title";
+    title.textContent = err ? "ERROR" : "INFO";
+    const body = document.createElement("p");
+    body.className = "notify-msg";
+    body.textContent = msg;
+    item.append(title, body);
+    toasts.prepend(item);
+    window.setTimeout(() => item.remove(), 2800);
+  };
+
+  const fileInfo = () => {
+    const lines = lineCount();
+    const cur = Math.min(lines, Math.max(1, Math.round(window.scrollY / lineH()) + 1));
+    const max = maxY();
+    const pct = max <= 0 ? 100 : Math.min(100, Math.round((window.scrollY / max) * 100));
+    flashMid(`"${file}" line ${cur} of ${lines} --${pct}%--`);
+  };
+
+  const write = (force = false) => {
+    flashMid(
+      force
+        ? "E166: Can't open linked file for writing"
+        : "E45: 'readonly' option is set (add ! to override)",
+      true,
+    );
+    return false;
+  };
+
+  const quit = () => {
+    close();
+    const from = sessionStorage.getItem(entryKey);
+    if (from) {
+      window.location.assign(from);
+      return;
+    }
+    if (window.history.length > 1) window.history.back();
+  };
+
+  const yank = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+    } catch {
+      /* ignore */
+    }
+    flashMid(`"${file}" yanked`);
+  };
+
+  const cmdArg = (value: string, names: string[]) => {
+    const body = value.replace(/^:/, "");
+    const match = body.match(new RegExp(`^(${names.join("|")})(?:\\s+|$)(.*)$`, "i"));
+    return match ? match[2] : null;
+  };
+
+  const pageLinks = (): Entry[] => {
+    const seen = new Set<string>();
+    const out: Entry[] = [];
+    document.querySelectorAll("a[href]").forEach((node, i) => {
+      if (!(node instanceof HTMLAnchorElement)) return;
+      if (node.closest("#palette, #help, #health")) return;
+      const href = node.href;
+      if (!href || href.startsWith("javascript:")) return;
+      if (seen.has(href)) return;
+      seen.add(href);
+      const text =
+        node.getAttribute("aria-label") ||
+        node.getAttribute("title") ||
+        node.textContent?.replace(/\s+/g, " ").trim() ||
+        href;
+      let hint = href;
+      try {
+        const url = new URL(href);
+        hint =
+          url.protocol === "mailto:"
+            ? "email"
+            : url.origin === window.location.origin
+              ? url.pathname + url.hash
+              : url.hostname.replace(/^www\./, "");
+      } catch {
+        hint = href;
+      }
+      out.push({
+        id: `gx-${i}`,
+        label: text,
+        hint,
+        href,
+        hay: `${text} ${href} gx`,
+      });
+    });
+    return out;
+  };
+
+  const filter = () => {
+    const q = input.value.trim();
+    if (mode === "cmd") {
+      const spaced = /\s/.test(input.value);
+      const fileArg = cmdArg(q, ["e", "edit"]);
+      if (fileArg !== null && (fileArg.length > 0 || spaced)) {
+        shown = rank(buffers, fileArg);
+      } else {
+        const social = cmdArg(q, ["gx"]);
+        shown =
+          social !== null && (social.length > 0 || spaced)
+            ? rank(pageLinks(), social)
+            : rank(commands, q.replace(/!$/, ""));
+      }
+    } else {
+      shown = rank(hits, q);
+    }
+    index = 0;
+    paint();
+  };
+
+  const killWord = () => {
+    const from = input.selectionStart ?? 0;
+    const to = input.selectionEnd ?? 0;
+    if (from !== to) {
+      input.value = `${input.value.slice(0, from)}${input.value.slice(to)}`;
+      input.setSelectionRange(from, from);
+    } else {
+      let i = from;
+      while (i > 0 && /\s/.test(input.value[i - 1] ?? "")) i -= 1;
+      while (i > 0 && /\S/.test(input.value[i - 1] ?? "")) i -= 1;
+      input.value = `${input.value.slice(0, i)}${input.value.slice(from)}`;
+      input.setSelectionRange(i, i);
+    }
+    filter();
+  };
+
+  const closeOverlays = () => {
+    hide(help);
+    hide(health);
+  };
+
+  const openHelp = () => {
+    close();
+    hide(health);
+    hide(help, false);
+  };
+
+  const fillHealth = () => {
+    if (!(health instanceof HTMLElement)) return;
+    const flip = document.documentElement.classList.contains("is-rot13");
+    const put = (key: string, value: string) => {
+      const node = health.querySelector(`[data-health="${key}"]`);
+      if (node) node.textContent = flip ? rot13(value) : value;
+    };
+    put("viewport", `${window.innerWidth}×${window.innerHeight}`);
+    put("timezone", Intl.DateTimeFormat().resolvedOptions().timeZone || "—");
+    put("lang", navigator.language || "—");
+    put("ua", navigator.userAgent || "—");
+    void fetch("/cdn-cgi/trace")
+      .then((res) => (res.ok ? res.text() : Promise.reject()))
+      .then((body) => {
+        const map = Object.fromEntries(
+          body
+            .trim()
+            .split("\n")
+            .map((line) => {
+              const at = line.indexOf("=");
+              return at === -1 ? [line, ""] : [line.slice(0, at), line.slice(at + 1)];
+            }),
+        );
+        const ip = map.ip ?? "—";
+        const colo = map.colo ? ` (${map.colo})` : "";
+        put("ip", `${ip}${colo}`);
+      })
+      .catch(() => {
+        put("ip", "—");
+      });
+  };
+
+  const openHealth = () => {
+    close();
+    hide(help);
+    hide(health, false);
+    fillHealth();
+  };
+
+  const open = (next: "cmd" | "search") => {
+    mode = next;
+    closeOverlays();
+    root.hidden = false;
+    status?.classList.add("is-insert");
+    if (modeEl) modeEl.textContent = "INSERT";
+    if (label) label.textContent = next === "cmd" ? "command" : "search";
+    input.placeholder = next === "cmd" ? ": command" : "/ search…";
+    input.value = "";
+    filter();
+    input.focus();
+  };
+
+  const nextTab = (dir: number) => {
+    const tabs = buffers.map((item) => item.href);
+    const here = pathOf(window.location.pathname);
+    let at = tabs.findIndex((href) => {
+      const tab = pathOf(href);
+      return here === tab || (tab !== "/" && here.startsWith(`${tab}/`));
+    });
+    if (at === -1) at = 0;
+    window.location.assign(tabs[(at + dir + tabs.length) % tabs.length]);
+  };
+
+  const go = (entry: Entry | undefined) => {
+    if (!entry) return;
+    const actions: Record<string, () => void> = {
+      e: () => {
+        input.value = ":e ";
+        filter();
+      },
+      gx: () => {
+        input.value = ":gx ";
+        filter();
+      },
+      h: () => openHelp(),
+      checkhealth: () => openHealth(),
+      rot13: () => {
+        close();
+        rot13Page();
+      },
+      w: () => {
+        write(bang());
+      },
+      y: () => {
+        void yank();
+      },
+      q: () => quit(),
+      wq: () => {
+        if (write(bang())) quit();
+      },
+    };
+    const action = actions[entry.id] ?? actions[entry.href.replace(/^#/, "")];
+    if (action) {
+      action();
+      return;
+    }
+    if (!entry.href) return;
+    close();
+    const next = new URL(entry.href, window.location.origin);
+    const here = pathOf(window.location.pathname);
+    const there = pathOf(next.pathname);
+    if (there === here && next.hash) {
+      const el = document.getElementById(decodeURIComponent(next.hash.slice(1)));
+      if (el) {
+        el.scrollIntoView({ block: "start" });
+        history.pushState(null, "", `${next.pathname}${next.hash}`);
+        return;
+      }
+    }
+    window.location.assign(entry.href);
+  };
+
+  const typingIn = (target: EventTarget | null) =>
+    target instanceof HTMLElement &&
+    (target.isContentEditable ||
+      target.tagName === "INPUT" ||
+      target.tagName === "TEXTAREA" ||
+      target.tagName === "SELECT");
+
+  const onOverlay = (event: KeyboardEvent) => {
+    if (event.key === "Escape" || (!typingIn(event.target) && event.key === "q")) {
+      event.preventDefault();
+      closeOverlays();
+    } else if (!typingIn(event.target) && event.key === ":") {
+      event.preventDefault();
+      open("cmd");
+    } else if (!typingIn(event.target) && event.key === "/") {
+      event.preventDefault();
+      open("search");
+    }
+  };
+
+  const onNormal = (event: KeyboardEvent) => {
+    if (typingIn(event.target)) return;
+    const ctrl = event.ctrlKey && !event.metaKey;
+    const meta = event.metaKey;
+
+    if (/^[1-9]$/.test(event.key) || (event.key === "0" && count > 0)) {
+      event.preventDefault();
+      count = Math.min(999, count * 10 + Number(event.key));
+      return;
+    }
+
+    if (event.key === ":" || (event.key === "k" && (meta || ctrl))) {
+      event.preventDefault();
+      clearPending();
+      open("cmd");
+      return;
+    }
+    if (event.key === "/") {
+      event.preventDefault();
+      clearPending();
+      open("search");
+      return;
+    }
+    if (event.key === "y") {
+      event.preventDefault();
+      pendingG = false;
+      pendingZ = false;
+      count = 0;
+      if (pendingY) {
+        pendingY = false;
+        void yank();
+      } else {
+        arm("y");
+      }
+      return;
+    }
+    if (event.key === "g") {
+      event.preventDefault();
+      pendingY = false;
+      pendingZ = false;
+      if (ctrl) {
+        pendingG = false;
+        count = 0;
+        fileInfo();
+      } else if (pendingG) {
+        pendingG = false;
+        const n = takeCount();
+        if (n) gotoLine(n);
+        else window.scrollTo(0, 0);
+      } else {
+        arm("g");
+      }
+      return;
+    }
+    if (event.key === "G") {
+      event.preventDefault();
+      pendingY = false;
+      pendingG = false;
+      pendingZ = false;
+      const n = takeCount();
+      if (n) gotoLine(n);
+      else window.scrollTo(0, document.documentElement.scrollHeight);
+      return;
+    }
+    if (event.key === "Z") {
+      event.preventDefault();
+      pendingY = false;
+      pendingG = false;
+      count = 0;
+      if (pendingZ) {
+        pendingZ = false;
+        if (write(false)) quit();
+      } else {
+        arm("z");
+      }
+      return;
+    }
+    if (event.key === "Q" && pendingZ) {
+      event.preventDefault();
+      pendingZ = false;
+      quit();
+      return;
+    }
+    if (event.key === "?" && pendingG) {
+      event.preventDefault();
+      pendingG = false;
+      count = 0;
+      rot13Page();
+      return;
+    }
+    if (event.key === "x" && pendingG) {
+      event.preventDefault();
+      pendingG = false;
+      count = 0;
+      open("cmd");
+      input.value = ":gx ";
+      filter();
+      return;
+    }
+    if (event.key === "Shift" || event.key === "Control" || event.key === "Alt" || event.key === "Meta") {
+      return;
+    }
+    if (pendingG && (event.key === "t" || event.key === "T")) {
+      event.preventDefault();
+      pendingG = false;
+      count = 0;
+      nextTab(event.key === "T" ? -1 : 1);
+      return;
+    }
+    if (!ctrl && !meta && (event.key === "H" || event.key === "M" || event.key === "L")) {
+      event.preventDefault();
+      clearPending();
+      const y = event.key === "H" ? 0 : event.key === "L" ? maxY() : maxY() / 2;
+      window.scrollTo(0, y);
+      return;
+    }
+    if (!ctrl && !meta && (event.key === "j" || event.key === "k")) {
+      event.preventDefault();
+      pendingY = false;
+      pendingG = false;
+      pendingZ = false;
+      const n = takeCount() || 1;
+      const step = Math.max(48, Math.round(window.innerHeight * 0.12));
+      window.scrollBy(0, (event.key === "j" ? step : -step) * n);
+      return;
+    }
+    if (ctrl && ["d", "u", "f", "b"].includes(event.key)) {
+      event.preventDefault();
+      pendingY = false;
+      pendingG = false;
+      pendingZ = false;
+      const n = takeCount() || 1;
+      const half = Math.round(window.innerHeight / 2);
+      const page = Math.round(window.innerHeight * 0.9);
+      const dy =
+        event.key === "d" ? half : event.key === "u" ? -half : event.key === "f" ? page : -page;
+      window.scrollBy(0, dy * n);
+      return;
+    }
+    clearPending();
+  };
+
+  const onInsert = (event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+      return;
+    }
+    const ctrl = event.ctrlKey && !event.metaKey;
+    if (
+      (ctrl && event.key.toLowerCase() === "w") ||
+      ((ctrl || event.altKey) && event.key === "Backspace")
+    ) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      killWord();
+      return;
+    }
+    if (
+      event.key === "ArrowDown" ||
+      (event.key === "Tab" && !event.shiftKey) ||
+      (ctrl && (event.key === "n" || event.key === "j"))
+    ) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      move(1);
+    } else if (
+      event.key === "ArrowUp" ||
+      (event.key === "Tab" && event.shiftKey) ||
+      (ctrl && event.key === "k")
+    ) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      move(-1);
+    } else if (event.key === "Enter" || (ctrl && event.key === "y")) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (mode === "cmd" && !shown[index]) {
+        const typed =
+          input.value.trim().replace(/^:/, "").replace(/!$/, "").split(/\s/)[0] ?? "";
+        if (typed) {
+          flashMid(`E492: Not an editor command: ${typed}`, true);
+          return;
+        }
+      }
+      go(shown[index]);
+    }
+  };
+
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (isOpen(help) || isOpen(health)) {
+        onOverlay(event);
+        return;
+      }
+      if (root.hidden) {
+        onNormal(event);
+        return;
+      }
+      onInsert(event);
+    },
+    true,
+  );
+
+  document.querySelectorAll("[data-open-cmd]").forEach((el) => {
+    el.addEventListener("click", () => open("cmd"));
+  });
+  document.querySelectorAll("[data-open-search]").forEach((el) => {
+    el.addEventListener("click", () => open("search"));
+  });
+  input.addEventListener("input", filter);
+  root.addEventListener("click", (event) => {
+    if (event.target === root) close();
+  });
+  help?.addEventListener("click", (event) => {
+    if (event.target === help) hide(help);
+  });
+  health?.addEventListener("click", (event) => {
+    if (event.target === health) hide(health);
+  });
+}

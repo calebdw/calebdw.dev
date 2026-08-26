@@ -1,0 +1,20 @@
+---
+import { Image } from "astro:assets";
+import headshot from "@/assets/headshot.webp";
+
+interface Props {
+  size?: "lg" | "md";
+}
+
+const { size = "lg" } = Astro.props;
+const px = size === "lg" ? 256 : 160;
+---
+
+<Image
+  class:list={["portrait", size]}
+  src={headshot}
+  alt="Caleb White"
+  width={px}
+  height={px}
+  densities={[1, 2]}
+/>

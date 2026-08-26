@@ -1,0 +1,109 @@
+---
+import Base from "@/layouts/Base.astro";
+import { awards, education, jobs, licenses, papers, slug } from "@/data/site";
+---
+
+<Base
+  title="Curriculum vitae"
+  description="Work, school, and the rest of the paper trail."
+  file="cv.tex"
+>
+  <h1>Curriculum vitae</h1>
+
+  <section class="cv-section">
+  <h2>experience</h2>
+  {
+    jobs.map((job) => (
+      <article class="cv-block" id={`job-${slug(job.org)}`}>
+        <header class="cv-head">
+          <h3>{job.org}</h3>
+          <span>{job.loc}</span>
+        </header>
+        <div class="cv-roles">
+          {job.roles.map((role) => (
+            <div class="cv-role">
+              <header class="cv-head">
+                <p>{role.title}</p>
+                <span>{role.dates}</span>
+              </header>
+              {role.points.length > 0 ? (
+                <ul>
+                  {role.points.map((point) => (
+                    <li>{point}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      </article>
+    ))
+  }
+  </section>
+
+  <section class="cv-section">
+  <h2>education</h2>
+  {
+    education.map((item) => (
+      <article class="cv-block cv-edu" id={`edu-${slug(item.cred)}`}>
+        <header class="cv-head">
+          <h3>{item.cred}</h3>
+          <span>{item.dates}</span>
+        </header>
+        <p class="cv-meta">
+          {item.org} · {item.loc}
+        </p>
+        <p class="cv-note">{item.note}</p>
+      </article>
+    ))
+  }
+  </section>
+
+  <section class="cv-section">
+  <h2>publications</h2>
+  <ul class="cv-list cv-writing">
+    {
+      papers.map((paper) => (
+        <li id={`paper-${slug(paper.title)}`}>
+          {"href" in paper && paper.href ? (
+            <a href={paper.href}>{paper.title}</a>
+          ) : (
+            <span class="cv-paper">{paper.title}</span>
+          )}
+          <time>{paper.dates}</time>
+          <p class="cv-meta">{paper.venue}</p>
+        </li>
+      ))
+    }
+  </ul>
+  </section>
+
+  <section class="cv-section">
+  <h2>awards</h2>
+  <ul class="cv-list">
+    {
+      awards.map((item) => (
+        <li id={`award-${slug(item.name)}`}>
+          <span>{item.name}</span>
+          <span class="cv-date">{item.dates}</span>
+          {"note" in item && item.note ? <p class="cv-meta">{item.note}</p> : null}
+        </li>
+      ))
+    }
+  </ul>
+  </section>
+
+  <section class="cv-section">
+  <h2>licenses</h2>
+  <ul class="cv-list">
+    {
+      licenses.map((item) => (
+        <li id={`license-${slug(item.name)}`}>
+          <span>{item.name}</span>
+          <span class="cv-date">{item.dates}</span>
+        </li>
+      ))
+    }
+  </ul>
+  </section>
+</Base>

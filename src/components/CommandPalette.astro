@@ -1,0 +1,169 @@
+---
+import { getCollection } from "astro:content";
+import { commands, nav, searchIndex } from "@/data/site";
+
+const posts = (await getCollection("writing")).filter((post) => !post.data.draft);
+const hits = [
+  ...searchIndex(),
+  ...posts.map((post) => ({
+    id: `post-${post.id}`,
+    label: post.data.title,
+    hint: "writing",
+    href: `/writing/${post.id}`,
+    hay: `${post.data.title} ${post.data.description} writing`,
+  })),
+];
+const buffers = nav.map((item) => ({
+  id: `buf-${item.id}`,
+  label: `:e ${item.file}`,
+  hint: item.label,
+  href: item.href,
+  hay: `${item.file} ${item.label} edit`,
+}));
+---
+
+<div
+  class="palette"
+  id="palette"
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="palette-label"
+>
+  <div class="palette-panel">
+    <label id="palette-label" class="visually-hidden" for="palette-input">command</label>
+    <input
+      id="palette-input"
+      class="palette-input"
+      type="text"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder=": command"
+    />
+    <ul class="palette-list" id="palette-list" role="listbox"></ul>
+  </div>
+</div>
+
+<div class="help" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="help-title">
+  <div class="help-panel">
+    <p class="kicker" id="help-title">:help</p>
+    <div class="help-cols">
+      <div>
+        <p class="help-sec">Command</p>
+        <dl class="help-map">
+          <dt>:</dt>
+          <dd>command</dd>
+          <dt>/</dt>
+          <dd>search this site</dd>
+          <dt>:e {"{file}"}</dt>
+          <dd>edit buffer</dd>
+          <dt>gx  :gx</dt>
+          <dd>open links</dd>
+          <dt>Tab  ctrl-j</dt>
+          <dd>next match</dd>
+          <dt>S-Tab  ctrl-k</dt>
+          <dd>prev match</dd>
+          <dt>Enter  ctrl-y</dt>
+          <dd>accept</dd>
+          <dt>ctrl-w  ctrl-bs</dt>
+          <dd>delete word</dd>
+        </dl>
+        <p class="help-sec">Motion</p>
+        <dl class="help-map">
+          <dt>j  k</dt>
+          <dd>line down / up</dd>
+          <dt>H  M  L</dt>
+          <dd>top / mid / bottom</dd>
+          <dt>gg  G</dt>
+          <dd>top / bottom</dd>
+          <dt>1-9</dt>
+          <dd>count</dd>
+          <dt>ctrl-d  ctrl-u</dt>
+          <dd>half page down / up</dd>
+          <dt>ctrl-f  ctrl-b</dt>
+          <dd>page down / up</dd>
+          <dt>gt  gT</dt>
+          <dd>next / prev tab</dd>
+        </dl>
+      </div>
+      <div>
+        <p class="help-sec">Write</p>
+        <dl class="help-map">
+          <dt>:w</dt>
+          <dd>write</dd>
+          <dt>:wq</dt>
+          <dd>write and quit</dd>
+          <dt>ZZ  ZQ</dt>
+          <dd>write-quit / quit</dd>
+          <dt>:q</dt>
+          <dd>quit</dd>
+        </dl>
+        <p class="help-sec">Yank</p>
+        <dl class="help-map">
+          <dt>:y  yy</dt>
+          <dd>yank url</dd>
+          <dt>ctrl-g</dt>
+          <dd>file info</dd>
+        </dl>
+        <p class="help-sec">Help</p>
+        <dl class="help-map">
+          <dt>:h</dt>
+          <dd>help</dd>
+          <dt>:checkhealth</dt>
+          <dd>health</dd>
+          <dt>g?  :g?</dt>
+          <dd>rot13</dd>
+          <dt>Esc</dt>
+          <dd>close</dd>
+        </dl>
+      </div>
+    </div>
+    <p class="help-modeline">vim:tw=78:ts=8:noet:ft=help:norl:</p>
+  </div>
+</div>
+
+<div class="help" id="health" hidden role="dialog" aria-modal="true" aria-labelledby="health-title">
+  <div class="help-panel health-panel">
+    <p class="kicker" id="health-title">:checkhealth</p>
+    <p class="health-name">calebdw.dev</p>
+    <div class="health-log">
+      <section>
+        <p class="health-sec">site</p>
+        <ul>
+          <li><span class="health-ok">OK</span> Astro 7</li>
+          <li><span class="health-ok">OK</span> TypeScript</li>
+          <li><span class="health-ok">OK</span> Cloudflare Pages</li>
+          <li><span class="health-ok">OK</span> static</li>
+        </ul>
+      </section>
+      <section>
+        <p class="health-sec">runtime</p>
+        <ul>
+          <li><span class="health-ok">OK</span> utf-8</li>
+          <li><span class="health-ok">OK</span> Tokyo Night</li>
+          <li><span class="health-ok">OK</span> nerd font</li>
+          <li><span class="health-warn">WARNING</span> 'readonly' is set (add ! to override)</li>
+        </ul>
+      </section>
+      <section>
+        <p class="health-sec">client</p>
+        <ul>
+          <li>viewport: <span data-health="viewport">…</span></li>
+          <li>timezone: <span data-health="timezone">…</span></li>
+          <li>lang: <span data-health="lang">…</span></li>
+          <li>ua: <span data-health="ua">…</span></li>
+          <li>ip: <span data-health="ip">…</span></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="palette-commands" set:html={JSON.stringify(commands)} />
+<script type="application/json" id="palette-hits" set:html={JSON.stringify(hits)} />
+<script type="application/json" id="palette-buffers" set:html={JSON.stringify(buffers)} />
+
+<script>
+  import { initPalette } from "@/scripts/palette";
+  initPalette();
+</script>

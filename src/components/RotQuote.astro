@@ -1,0 +1,42 @@
+---
+import { quotes } from "@/data/quotes";
+---
+
+<p class="rot-quote" id="rot-quote" hidden>
+  <span class="rot-quote-text"></span>
+  <span class="rot-quote-by"></span>
+</p>
+
+<script define:vars={{ quotes }}>
+  const rot13 = (value) =>
+    value.replace(/[a-z]/gi, (ch) => {
+      const base = ch <= "Z" ? 65 : 97;
+      return String.fromCharCode(base + ((ch.charCodeAt(0) - base + 13) % 26));
+    });
+
+  const el = document.getElementById("rot-quote");
+  const textEl = el?.querySelector(".rot-quote-text");
+  const byEl = el?.querySelector(".rot-quote-by");
+  if (el && textEl && byEl && quotes.length > 0) {
+    let i = Math.floor(Math.random() * quotes.length);
+
+    const paint = (n) => {
+      const q = quotes[n];
+      const flip = document.documentElement.classList.contains("is-rot13");
+      const encode = (value) => (flip ? value : rot13(value));
+      textEl.textContent = encode(q.text);
+      byEl.textContent = encode(`\u2014 ${q.by}`);
+      el.hidden = false;
+    };
+
+    paint(i);
+    if (quotes.length > 1) {
+      window.setInterval(() => {
+        let next = Math.floor(Math.random() * quotes.length);
+        if (next === i) next = (next + 1) % quotes.length;
+        i = next;
+        paint(i);
+      }, 30000);
+    }
+  }
+</script>

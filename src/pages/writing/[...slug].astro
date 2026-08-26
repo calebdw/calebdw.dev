@@ -1,0 +1,34 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "@/layouts/Base.astro";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("writing", ({ data }) => {
+    return !data.draft || import.meta.env.DEV;
+  });
+
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<Base title={post.data.title} description={post.data.description} file={`${post.id}.md`}>
+  <p class="kicker">
+    <time datetime={post.data.published.toISOString()}>
+      {post.data.published.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      })}
+    </time>
+  </p>
+  <h1>{post.data.title}</h1>
+  <div class="prose">
+    <Content />
+  </div>
+</Base>

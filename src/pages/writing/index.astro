@@ -1,0 +1,70 @@
+---
+import { getCollection } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import { articles, site, slug } from "@/data/site";
+
+const local = (await getCollection("writing"))
+  .filter((post) => !post.data.draft || import.meta.env.DEV)
+  .map((post) => ({
+    title: post.data.title,
+    description: post.data.description,
+    published: post.data.published,
+    href: `/writing/${post.id}`,
+    venue: null as string | null,
+  }));
+
+const guest = articles.map((item) => ({
+  title: item.title,
+  description: item.description,
+  published: new Date(item.published),
+  href: item.href,
+  venue: item.venue,
+}));
+
+const posts = [...local, ...guest].sort(
+  (a, b) => b.published.valueOf() - a.published.valueOf(),
+);
+---
+
+<Base
+  title="Writing"
+  description="Notes on Laravel, Neovim, and the tools I work on."
+  file="writing.rss"
+>
+  <div class="writing-head">
+    <h1>Writing</h1>
+    <a class="rss-link nerd" href="/rss.xml" title="RSS">{"\uF09E"}</a>
+  </div>
+  {
+    posts.length === 0 ? (
+      <div class="empty">
+        <p class="kicker">-- TODO: write something</p>
+        <p>
+          Nothing published yet. This is the empty buffer—notes on Laravel, Neovim, and whatever else is worth keeping.
+        </p>
+      </div>
+    ) : (
+      <ul class="posts">
+        {posts.map((post) => (
+          <li id={`article-${slug(post.title)}`}>
+            <a href={post.href}>
+              <time datetime={post.published.toISOString()}>
+                {post.published.toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                })}
+                {post.venue ? ` · ${post.venue}` : ""}
+              </time>
+              <h2>{post.title}</h2>
+              <p>{post.description}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  <p class="writing-note">
+    If there's something you want me to write about, <a href={`mailto:${site.email}?subject=write%20about`}>let me know</a>.
+  </p>
+</Base>

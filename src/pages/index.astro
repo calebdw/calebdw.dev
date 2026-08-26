@@ -1,0 +1,50 @@
+---
+import Portrait from "@/components/Portrait.astro";
+import Socials from "@/components/Socials.astro";
+import Base from "@/layouts/Base.astro";
+import { packages, site } from "@/data/site";
+---
+
+<Base file="init.lua">
+  <section class="hero">
+    <div>
+      <div class="hero-id">
+        <Portrait />
+        <div>
+          <h1>{site.name}</h1>
+        </div>
+      </div>
+      <p class="lede">
+        Engineer · OSS Contributor · Husband & Father · Assistant Pastor
+      </p>
+      <Socials compact />
+    </div>
+    <pre class="code-card" tabindex="0"><code><span class="ln">1</span><span class="k">local</span> me = {"{"}
+<span class="ln">2</span>  name = <span class="s">"Caleb White"</span>,
+<span class="ln">3</span>  edu  = <span class="s">"M.S. Mechanical Engineering"</span>,
+<span class="ln">4</span>  org  = <a href="https://eaglemetal.com"><span class="s">"Eagle Metal Products"</span></a>,
+<span class="ln">5</span>  role = <span class="s">"Software Technical Lead"</span>,
+<span class="ln">6</span>  city = <span class="s">"Dallas, TX"</span>,
+<span class="ln">7</span>{"}"}</code></pre>
+  </section>
+
+  <div class="section-head">
+    <h2>open source</h2>
+    <a href="/projects">:e projects.md</a>
+  </div>
+  <div class="cards two">
+    {
+      packages.slice(0, 4).map((item) => (
+        <a class="card" href={item.homepage ?? item.href}>
+          <h3>{item.name}</h3>
+          <p>{item.blurb}</p>
+          <ul class="tags">
+            {item.tags.map((tag) => (
+              <li>#{tag}</li>
+            ))}
+          </ul>
+        </a>
+      ))
+    }
+  </div>
+</Base>

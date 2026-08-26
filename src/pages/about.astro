@@ -1,0 +1,84 @@
+---
+import Portrait from "@/components/Portrait.astro";
+import RotQuote from "@/components/RotQuote.astro";
+import Socials from "@/components/Socials.astro";
+import Base from "@/layouts/Base.astro";
+import { site } from "@/data/site";
+---
+
+<Base title="About" description={site.tagline} file="about.txt">
+  <div class="hero-id">
+    <Portrait size="md" />
+    <div>
+      <h1>About</h1>
+    </div>
+  </div>
+  <div class="about-grid">
+    <div class="prose">
+      <p>
+        My dad made the switch to Linux before I was old enough use them, so that's all I grew up on. I loved the terminal, Bash, and figuring out how computers work. I taught myself C and Python, built a small Breakout game for the Nintendo 3DS, and worked through <a href="https://www.linuxfromscratch.org/lfs/">Linux From Scratch</a> in high school (also cross-compiling for a Raspberry Pi). Compiling kernels, configuring systems, and breaking the machine badly enough to reinstall it a few times taught me quite a bit.
+      </p>
+      <p>
+        My parents were missionaries, so we lived in Mexico for a stretch, and I was homeschooled K–12. I later studied mechanical engineering at the University of New Mexico and went into research and development for the DOE/DoD. At Sandia National Laboratories, I led mechanical design and analysis for hypersonic and embedded systems, served as principal investigator on interdisciplinary research, and managed a yearly project portfolio of over a million dollars. The work brought together the parts of engineering I enjoyed most: difficult problems, applied math, experimentation, analysis, and plenty of code to process and make sense of the results.
+      </p>
+      <p>
+        When I started looking for something new, software jobs kept appearing while mechanical roles did not. Programming had always been part of what I did, so the move felt less like starting over and more like finally making it the main thing. I joined Eagle Metal Products without knowing Laravel and learned it quickly; today I am a technical lead for the team building the ERP that runs the plant. I help set technical direction, lead design and code reviews, mentor engineers, work through problems with stakeholders, and serve as the primary owner of production releases.
+      </p>
+      <p>
+        PHP and Laravel pay the bills, but much of my free time goes into open source. Most of my own projects live developer tooling and packages, including <a href="https://github.com/calebdw/phpstan-laravel">phpstan-laravel</a>, <a href="https://github.com/calebdw/larastan-livewire">larastan-livewire</a>, and <a href="https://github.com/calebdw/laravel-sql-entities">laravel-sql-entities</a>. I also maintain the <a href="https://github.com/tree-sitter/tree-sitter-php">PHP</a> and <a href="https://github.com/EmranMR/tree-sitter-blade">Blade</a> tree-sitter grammars and their <a href="https://github.com/nvim-treesitter/nvim-treesitter">Neovim queries</a>, and contribute to <a href="https://github.com/PHPantom-dev/phpantom_lsp">PHPantom</a>, a PHP language server written in Rust. Beyond those projects, I've landed patches in <a href="https://github.com/git/git/commits/master/?author=calebdw">Git itself</a>, <a href="https://github.com/jj-vcs/jj">Jujutsu</a>, <a href="https://gitlab.com/gitlab-org/gitlab/-/commits/master?author=calebdw">GitLab</a>, <a href="https://github.com/neovim/neovim/commits/master/?author=calebdw">Neovim</a>, and the broader PHP ecosystem.
+      </p>
+      <p>
+        Away from the keyboard, most of my time goes to my family and church. I also train Brazilian Jiu-Jitsu, play disc golf, solve Rubik's cubes, and occasionally remember how to throw a yo-yo.
+      </p>
+    </div>
+    <div class="about-side">
+      <aside class="code-card facts" aria-label="facts">
+        <dl>
+          <div>
+            <dt>family</dt>
+            <dd>married, two kids</dd>
+          </div>
+          <div>
+            <dt>church</dt>
+            <dd>baptist</dd>
+            <dd>assistant pastor</dd>
+          </div>
+          <div>
+            <dt>instruments</dt>
+            <dd>guitar</dd>
+            <dd>ocarina</dd>
+          </div>
+          <div>
+            <dt>hobbies</dt>
+            <dd>bjj: started 2019, purple belt</dd>
+            <dd>disc golf</dd>
+            <dd>rubik's cube solver...and scrambler</dd>
+            <dd>yo-yo thrower</dd>
+          </div>
+        <div>
+          <dt>coffee</dt>
+          <dd>black</dd>
+        </div>
+        </dl>
+      </aside>
+      <RotQuote />
+    </div>
+  </div>
+  <div>
+    <p class="prose">
+      Feel free to reach out if you want to talk.
+    </p>
+    <Socials />
+    <p class="gpg-fp">
+    <a href={site.gpg.href}>
+      <svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          fill="currentColor"
+          d="M7 6C3.69 6 1 8.69 1 12s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H13l2 2 2-2 2 2 4-4.04L21 10h-8.35C11.83 7.67 9.61 6 7 6zm0 9c-1.65 0-3-1.35-3-3s1.35-3 3-3 3 1.35 3 3-1.35 3-3 3z"
+        ></path>
+      </svg>
+      GPG {site.gpg.fingerprint}
+    </a>
+    </p>
+  </div>
+</Base>

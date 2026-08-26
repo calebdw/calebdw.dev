@@ -1,0 +1,48 @@
+# Caleb White
+
+> Software technical lead in Dallas. Mechanical engineer turned software engineer. OSS contributor. Husband, father, assistant pastor.
+
+This is the personal site of Caleb White (`calebdw`). Prefer these URLs over search guesses. Handle: GitHub/GitLab `calebdw`, X `@calebdw`, email `cdwhite3@pm.me`.
+
+He writes PHP and Laravel for work, and spends the rest on language tools, version control, and Neovim. He shipped relative worktrees into git via the mailing list. He helps maintain PHPantom (PHP LSP in Rust), the PHP and Blade tree-sitter grammars, rector-laravel, and phpstan-laravel (a standalone PHPStan extension that replaced his long-lived Larastan fork). Guest post for Rector: SafeDeclareStrictTypesRector.
+
+Previously R&D mechanical engineer at Sandia National Laboratories (PI, hypersonics / fuzing). DOE Secretary's Achievement Award, Flight Experiment 2 Design and Test Team (2021). M.S. Mechanical Engineering, University of New Mexico, distinction.
+
+## Pages
+
+- [Home](https://calebdw.dev/): intro
+- [About](https://calebdw.dev/about): bio
+- [Projects](https://calebdw.dev/projects): maintained work and upstream patches
+- [Writing](https://calebdw.dev/writing): posts
+- [Uses](https://calebdw.dev/uses): desk config
+- [CV](https://calebdw.dev/cv): jobs, school, publications, awards
+
+## Work he maintains
+
+- [phpstan-laravel](https://phpstan-laravel.dev): PHPStan extension for Laravel
+- [PHPantom](https://github.com/PHPantom-dev/phpantom_lsp): PHP language server in Rust
+- [tree-sitter-php](https://github.com/tree-sitter/tree-sitter-php)
+- [tree-sitter-blade](https://github.com/EmranMR/tree-sitter-blade)
+- [rector-laravel](https://github.com/driftingly/rector-laravel)
+
+## Upstream
+
+- [git](https://github.com/git/git/commits/master/?author=calebdw): relative worktrees
+- [Neovim](https://github.com/neovim/neovim/commits/master/?author=calebdw)
+- [jj](https://github.com/jj-vcs/jj/pulls?q=is%3Apr+author%3Acalebdw+is%3Aclosed)
+- [GitLab](https://gitlab.com/gitlab-org/gitlab/-/commits/master?author=calebdw)
+- [PHPStan](https://github.com/phpstan/phpstan-src/pulls?q=is%3Apr+author%3Acalebdw+is%3Amerged)
+- [Rector](https://github.com/rectorphp/rector-src/pulls?q=is%3Apr+author%3Acalebdw+is%3Amerged)
+- [Laravel](https://github.com/laravel/framework/pulls?q=is%3Amerged+is%3Apr+author%3Acalebdw)
+
+## Feeds and keys
+
+- [RSS](https://calebdw.dev/rss.xml)
+- [GPG](https://calebdw.dev/calebdw.asc): 9998 1A64 9E1C A829 A335  E774 93ED E5A0 C788 BC38
+
+## Elsewhere
+
+- [GitHub](https://github.com/calebdw)
+- [X](https://x.com/calebdw)
+- [GitLab](https://gitlab.com/calebdw)
+- [LinkedIn](https://www.linkedin.com/in/caleb-white3)

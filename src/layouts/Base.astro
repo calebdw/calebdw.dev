@@ -1,0 +1,123 @@
+---
+import "@fontsource-variable/outfit";
+import "@fontsource-variable/source-serif-4";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
+import headshot from "@/assets/headshot.webp";
+import CommandPalette from "@/components/CommandPalette.astro";
+import { nav, site } from "@/data/site";
+import "@/styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  file?: string;
+}
+
+const {
+  title = site.title,
+  description = site.description,
+  file = "init.lua",
+} = Astro.props;
+
+const pageTitle = title === site.title ? title : `${title} · ${site.name}`;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const ogImage = new URL(headshot.src, site.url).href;
+const current = Astro.url.pathname.replace(/\/$/, "") || "/";
+const ext = file.includes(".") ? (file.split(".").pop() ?? "") : "";
+const fts: Record<string, { label: string; icon: string }> = {
+  lua: { label: "lua", icon: "\uE620" },
+  md: { label: "markdown", icon: "\uF48A" },
+  tex: { label: "tex", icon: "\uE69B" },
+  txt: { label: "help", icon: "\uE62B" },
+  toml: { label: "toml", icon: "\uE6B2" },
+  rss: { label: "rss", icon: "\uF09E" },
+};
+const ft = fts[ext] ?? { label: ext || "text", icon: "\uF15B" };
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${site.name} · writing`}
+      href={`${site.url}/rss.xml`}
+    />
+    <meta name="theme-color" content="#1a1b26" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="chrome">
+        <a class="brand" href="/"><b>~</b>/{site.handle}</a>
+        <nav class="tabs" aria-label="buffers">
+          {
+            nav.map((item) => (
+              <a
+                class="tab"
+                href={item.href}
+                aria-current={current === item.href ? "page" : undefined}
+              >
+                {item.file.replace(/\.[^.]+$/, "")}
+                <span class="tab-ext">{item.file.match(/\.[^.]+$/)?.[0]}</span>
+              </a>
+            ))
+          }
+        </nav>
+        <span class="chrome-hint">
+          <button type="button" data-open-cmd aria-label="command"><kbd>:</kbd><span class="hide-sm"> cmd</span></button>
+          <button type="button" data-open-search aria-label="search"><kbd>/</kbd><span class="hide-sm"> search</span></button>
+        </span>
+      </header>
+      <main id="content" class="main">
+        <slot />
+      </main>
+      <footer class="statusline" data-statusline data-file={file}>
+        <span class="mode">NORMAL</span>
+        <span class="status-mid"><b>{file}</b></span>
+        <span class="status-right">
+          <span class="hide-sm">utf-8</span>
+          <span class="hide-sm status-seg nerd" title="unix">{"\uE712"}</span>
+          <span class={`status-ft ft-${ft.label}`}>
+            <span class="nerd">{ft.icon}</span>
+            {ft.label}
+          </span>
+          <span class="status-pct" data-scroll>0%</span>
+        </span>
+      </footer>
+    </div>
+    <div id="notify" class="notify" aria-live="polite"></div>
+    <CommandPalette />
+    <script>
+      const pct = document.querySelector("[data-scroll]");
+      const tick = () => {
+        if (!(pct instanceof HTMLElement)) return;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const n = max <= 0 ? 100 : Math.round((window.scrollY / max) * 100);
+        pct.textContent = `${String(n).padStart(3, "\u00a0")}%`;
+      };
+      tick();
+      window.addEventListener("scroll", tick, { passive: true });
+      window.addEventListener("resize", tick);
+    </script>
+  </body>
+</html>

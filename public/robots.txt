@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://calebdw.dev/sitemap-index.xml
