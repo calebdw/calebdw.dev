@@ -4,7 +4,6 @@ import "@fontsource-variable/source-serif-4";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "@fontsource/ibm-plex-mono/600.css";
-import headshot from "@/assets/headshot.webp";
 import CommandPalette from "@/components/CommandPalette.astro";
 import { nav, site } from "@/data/site";
 import "@/styles/global.css";
@@ -23,7 +22,7 @@ const {
 
 const pageTitle = title === site.title ? title : `${title} · ${site.name}`;
 const canonical = new URL(Astro.url.pathname, site.url).href;
-const ogImage = new URL(headshot.src, site.url).href;
+const ogImage = new URL("/og.png", site.url).href;
 const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 const ext = file.includes(".") ? (file.split(".").pop() ?? "") : "";
 const fts: Record<string, { label: string; icon: string }> = {
@@ -60,7 +59,10 @@ const ft = fts[ext] ?? { label: ext || "text", icon: "\uF15B" };
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:image" content={ogImage} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={site.name} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
