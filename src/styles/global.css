@@ -272,6 +272,10 @@ a:hover {
   background: var(--green);
 }
 
+.statusline.is-visual .mode {
+  background: var(--magenta);
+}
+
 .status-mid {
   position: absolute;
   left: 50%;

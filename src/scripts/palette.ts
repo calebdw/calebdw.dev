@@ -195,10 +195,26 @@ export function initPalette() {
   const file = status instanceof HTMLElement ? (status.dataset.file ?? "file") : "file";
   const toasts = document.getElementById("notify");
 
+  const selected = () => {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed) return "";
+    return sel.toString();
+  };
+
+  const setMode = (name: "NORMAL" | "INSERT" | "VISUAL") => {
+    status?.classList.toggle("is-insert", name === "INSERT");
+    status?.classList.toggle("is-visual", name === "VISUAL");
+    if (modeEl) modeEl.textContent = name;
+  };
+
+  const syncVisual = () => {
+    if (!root.hidden) return;
+    setMode(selected() ? "VISUAL" : "NORMAL");
+  };
+
   const close = () => {
     root.hidden = true;
-    status?.classList.remove("is-insert");
-    if (modeEl) modeEl.textContent = "NORMAL";
+    syncVisual();
   };
 
   const flashMid = (msg: string, err = false) => {
@@ -246,13 +262,25 @@ export function initPalette() {
     if (window.history.length > 1) window.history.back();
   };
 
-  const yank = async () => {
+  const yankText = async (text: string, msg: string) => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(text);
     } catch {
       /* ignore */
     }
-    flashMid(`"${file}" yanked`);
+    flashMid(msg);
+  };
+
+  const yank = () => yankText(window.location.href, `"${file}" yanked`);
+
+  const yankSelection = async () => {
+    const text = selected();
+    if (!text) return false;
+    window.getSelection()?.removeAllRanges();
+    setMode("NORMAL");
+    const lines = text.split("\n").length;
+    await yankText(text, lines > 1 ? `${lines} lines yanked` : "yanked");
+    return true;
   };
 
   const cmdArg = (value: string, names: string[]) => {
@@ -390,8 +418,7 @@ export function initPalette() {
     mode = next;
     closeOverlays();
     root.hidden = false;
-    status?.classList.add("is-insert");
-    if (modeEl) modeEl.textContent = "INSERT";
+    setMode("INSERT");
     if (label) label.textContent = next === "cmd" ? "command" : "search";
     input.placeholder = next === "cmd" ? ": command" : "/ search…";
     input.value = "";
@@ -484,6 +511,17 @@ export function initPalette() {
     const ctrl = event.ctrlKey && !event.metaKey;
     const meta = event.metaKey;
 
+    if (event.key === "Escape") {
+      const sel = window.getSelection();
+      if (sel && !sel.isCollapsed) {
+        event.preventDefault();
+        sel.removeAllRanges();
+        setMode("NORMAL");
+      }
+      clearPending();
+      return;
+    }
+
     if (/^[1-9]$/.test(event.key) || (event.key === "0" && count > 0)) {
       event.preventDefault();
       count = Math.min(999, count * 10 + Number(event.key));
@@ -507,6 +545,11 @@ export function initPalette() {
       pendingG = false;
       pendingZ = false;
       count = 0;
+      if (selected()) {
+        pendingY = false;
+        void yankSelection();
+        return;
+      }
       if (pendingY) {
         pendingY = false;
         void yank();
@@ -683,6 +726,8 @@ export function initPalette() {
     },
     true,
   );
+
+  document.addEventListener("selectionchange", syncVisual);
 
   document.querySelectorAll("[data-open-cmd]").forEach((el) => {
     el.addEventListener("click", () => open("cmd"));
