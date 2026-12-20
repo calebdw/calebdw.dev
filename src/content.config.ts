@@ -13,7 +13,7 @@ const writing = defineCollection({
     title: z.string(),
     description: z.string(),
     published: published.optional(),
-    tags: z.array(z.enum(tags)).max(3).default([]),
+    tags: z.array(z.enum(tags)).default([]),
   }),
 });
 

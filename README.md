@@ -30,7 +30,7 @@ To title a table, put `Table: Your title` on its own line above it, with a blank
 
 A post with a `published` date is live. Left empty (`published:`) it is a draft, which only appears in dev, listed first.
 
-Give a post up to three `tags`. The allowed ones are listed in `src/data/tags.ts`, and any other fails the build. Each tag in use gets a page at `/writing/tags/<tag>`.
+Give a post `tags`. The allowed ones are listed in `src/data/tags.ts`, and any other fails the build. Each tag in use gets a page at `/writing/tags/<tag>`.
 
 Descriptions can use backticks for inline code. Link cards and the feed show them as plain text.
 
