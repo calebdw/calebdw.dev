@@ -139,9 +139,25 @@ Fourth-level headings don't.
 
 ![The site's social card, used here as a sample image](/og.png)
 
-## Everything else
+## Keyboard keys
 
-Press <kbd>:</kbd> to open the command palette, or <kbd>g</kbd> <kbd>g</kbd> to jump to the top.
+Press <kbd>Esc</kbd> to close a dialog. For keys held together, put a plus between them: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>. For keys pressed in order, leave a space: <kbd>g</kbd> <kbd>g</kbd>.
+
+A table works well for a list of shortcuts. These ones work on this site:
+
+| Keys | What it does |
+|---|---|
+| <kbd>:</kbd> | Open the command palette |
+| <kbd>/</kbd> | Search |
+| <kbd>j</kbd> <kbd>k</kbd> | Scroll down and up |
+| <kbd>Ctrl</kbd> + <kbd>d</kbd> | Scroll down half a page |
+| <kbd>g</kbd> <kbd>g</kbd> | Jump to the top |
+| <kbd>G</kbd> | Jump to the bottom |
+
+> [!TIP]
+> Keys work inside callouts too: <kbd>g</kbd> <kbd>?</kbd> scrambles the page.
+
+## Everything else
 
 <details>
 <summary>A collapsed section</summary>

@@ -24,4 +24,4 @@ A blockquote without a marker is a plain quote.
 
 In dev, every post ends with a preview of its link card on X, LinkedIn, Discord and Slack.
 
-Rendered posts are cached. After changing `src/markdown.ts`, run `npm run dev -- --force`.
+For keyboard keys, use `<kbd>Ctrl</kbd> + <kbd>P</kbd>`.
