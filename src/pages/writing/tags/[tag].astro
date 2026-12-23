@@ -1,0 +1,27 @@
+---
+import PostList from "@/components/PostList.astro";
+import { tags } from "@/data/tags";
+import Base from "@/layouts/Base.astro";
+import { listPosts } from "@/posts";
+
+export async function getStaticPaths() {
+  const posts = await listPosts();
+
+  return tags
+    .map((tag) => ({
+      params: { tag },
+      props: { tag, posts: posts.filter((post) => post.tags.includes(tag)) },
+    }))
+    .filter(({ props }) => props.posts.length > 0);
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<Base title={`#${tag}`} description={`Everything I've written about ${tag}.`} file={`${tag}.tags`}>
+  <h1 class="tag-title">#{tag}</h1>
+  <PostList posts={posts} tag={tag} />
+  <footer class="post-foot">
+    <a href="/writing">← All writing</a>
+  </footer>
+</Base>

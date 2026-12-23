@@ -1043,6 +1043,23 @@ a.card:hover {
   margin: 1.25rem 0 0;
   font-family: var(--mono);
   font-size: 0.85rem;
+}
+
+.post-tags a {
+  padding-block: 0.25rem;
+  color: var(--magenta);
+  text-decoration: none;
+}
+
+.post-tags a:hover,
+.post-tags a:focus-visible,
+.post-tags a[aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.tag-title {
+  margin-bottom: 0;
   color: var(--magenta);
 }
 
@@ -1692,7 +1709,7 @@ a.card:hover {
   gap: 1.6rem;
 }
 
-.posts a {
+.posts-link {
   text-decoration: none;
   color: inherit;
   display: grid;
@@ -1746,8 +1763,8 @@ a.card:hover {
   color: var(--comment);
 }
 
-.posts a:hover .ext,
-.posts a:focus-visible .ext {
+.posts-link:hover .ext,
+.posts-link:focus-visible .ext {
   color: var(--fg);
 }
 
@@ -1757,9 +1774,8 @@ a.card:hover {
 }
 
 .posts .post-tags {
-  margin-top: 0.3rem;
+  margin-top: 0.15rem;
   font-size: 0.75rem;
-  color: var(--magenta);
 }
 
 .err {

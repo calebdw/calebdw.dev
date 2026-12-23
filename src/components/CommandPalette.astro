@@ -1,10 +1,12 @@
 ---
 import { getCollection } from "astro:content";
 import { commands, nav, searchIndex } from "@/data/site";
-import { tagText } from "@/data/tags";
+import { tags, tagText } from "@/data/tags";
+import { listPosts } from "@/posts";
 import { plainText } from "@/text";
 
 const posts = (await getCollection("writing")).filter((post) => !post.data.draft);
+const used = new Set((await listPosts()).filter((post) => !post.draft).flatMap((post) => post.tags));
 const hits = [
   ...searchIndex(),
   ...posts.map((post) => ({
@@ -14,6 +16,15 @@ const hits = [
     href: `/writing/${post.id}`,
     hay: plainText(`${post.data.title} ${post.data.description} ${tagText(post.data.tags)} writing`),
   })),
+  ...tags
+    .filter((tag) => used.has(tag))
+    .map((tag) => ({
+      id: `tag-${tag}`,
+      label: `#${tag}`,
+      hint: "tag",
+      href: `/writing/tags/${tag}`,
+      hay: `${tag} tag writing`,
+    })),
 ];
 const buffers = nav.map((item) => ({
   id: `buf-${item.id}`,

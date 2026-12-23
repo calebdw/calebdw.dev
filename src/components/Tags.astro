@@ -3,16 +3,17 @@ import type { Tag } from "@/data/tags";
 
 interface Props {
   tags: readonly Tag[];
+  current?: Tag;
 }
 
-const { tags } = Astro.props;
+const { tags, current } = Astro.props;
 ---
 
 {
   tags.length > 0 ? (
     <p class="post-tags">
       {tags.map((tag) => (
-        <span>#{tag}</span>
+        <a href={`/writing/tags/${tag}`} aria-current={tag === current ? "page" : undefined}>#{tag}</a>
       ))}
     </p>
   ) : null

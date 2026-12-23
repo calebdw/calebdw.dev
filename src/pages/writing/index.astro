@@ -1,36 +1,10 @@
 ---
-import { getCollection } from "astro:content";
-import InlineCode from "@/components/InlineCode.astro";
-import Tags from "@/components/Tags.astro";
+import PostList from "@/components/PostList.astro";
 import Base from "@/layouts/Base.astro";
-import { articles, site, slug } from "@/data/site";
-import type { Tag } from "@/data/tags";
+import { site } from "@/data/site";
+import { listPosts } from "@/posts";
 
-const local = (await getCollection("writing"))
-  .filter((post) => !post.data.draft || import.meta.env.DEV)
-  .map((post) => ({
-    title: post.data.title,
-    description: post.data.description,
-    tags: post.data.tags as readonly Tag[],
-    draft: post.data.draft,
-    published: post.data.published,
-    href: `/writing/${post.id}`,
-    venue: null as string | null,
-  }));
-
-const guest = articles.map((item) => ({
-  title: item.title,
-  description: item.description,
-  tags: item.tags as readonly Tag[],
-  draft: false,
-  published: new Date(item.published),
-  href: item.href,
-  venue: new URL(item.href).hostname.replace(/^www\./, ""),
-}));
-
-const posts = [...local, ...guest].sort(
-  (a, b) => b.published.valueOf() - a.published.valueOf(),
-);
+const posts = await listPosts();
 ---
 
 <Base
@@ -51,36 +25,7 @@ const posts = [...local, ...guest].sort(
         </p>
       </div>
     ) : (
-      <ul class="posts">
-        {posts.map((post) => (
-          <li id={`article-${slug(post.title)}`}>
-            <a href={post.href}>
-              <div class="posts-meta">
-                {post.draft ? <span class="post-draft">draft</span> : null}
-                <time datetime={post.published.toISOString()}>
-                  {post.published.toLocaleDateString("en-US", {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                    timeZone: "UTC",
-                  })}
-                  {post.venue ? ` · ${post.venue}` : ""}
-                </time>
-              </div>
-              <h2>
-                {post.title}
-                {post.venue ? (
-                  <>
-                    {"\u00A0"}<span class="ext" role="img" aria-label="external link">↗</span>
-                  </>
-                ) : null}
-              </h2>
-              <p><InlineCode text={post.description} /></p>
-              <Tags tags={post.tags} />
-            </a>
-          </li>
-        ))}
-      </ul>
+      <PostList posts={posts} />
     )
   }
   <p class="writing-note">
