@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import InlineCode from "@/components/InlineCode.astro";
+import Tags from "@/components/Tags.astro";
 import Toc from "@/components/Toc.astro";
 import Base from "@/layouts/Base.astro";
 import { plainText } from "@/text";
@@ -52,6 +53,7 @@ const hasToc = headings.filter((heading) => heading.depth === 2).length > 2;
           })}
         </time>
         <span>{minutes} min read</span>
+        <Tags tags={post.data.tags} />
         {post.data.draft ? <span class="post-draft">draft</span> : null}
       </p>
       <h1><InlineCode text={post.data.title} /></h1>

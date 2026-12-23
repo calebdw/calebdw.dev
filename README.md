@@ -28,6 +28,8 @@ In dev, every post ends with a preview of its link card on X, LinkedIn, Discord 
 
 To title a table, put `Table: Your title` on its own line above it, with a blank line between.
 
+Give a post up to three `tags`. The allowed ones are listed in `src/data/tags.ts`, and any other fails the build.
+
 Titles and descriptions can use backticks for inline code. Link cards and the feed show them as plain text.
 
 For keyboard keys, use `<kbd>Ctrl</kbd> + <kbd>P</kbd>`.

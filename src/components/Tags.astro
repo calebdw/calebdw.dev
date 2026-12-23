@@ -1,0 +1,19 @@
+---
+import type { Tag } from "@/data/tags";
+
+interface Props {
+  tags: readonly Tag[];
+}
+
+const { tags } = Astro.props;
+---
+
+{
+  tags.length > 0 ? (
+    <span class="post-tags">
+      {tags.map((tag) => (
+        <span>#{tag}</span>
+      ))}
+    </span>
+  ) : null
+}

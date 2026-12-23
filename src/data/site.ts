@@ -1,3 +1,4 @@
+import { type Tag, tagText } from "@/data/tags";
 import { plainText } from "@/text";
 
 export const site = {
@@ -456,6 +457,7 @@ export const articles = [
     description:
       "Guest post for Rector. A rule that only adds `declare(strict_types=1)` to files that are already type-safe.",
     published: "2026-02-01",
+    tags: ["php", "tooling"] satisfies readonly Tag[],
     href: "https://getrector.com/blog/introducing-safe-and-progressive-strict-type-adoption-rule",
     venue: "Rector",
   },
@@ -601,7 +603,7 @@ export function searchIndex(): SearchHit[] {
       label: plainText(item.title),
       hint: item.venue,
       href: `/writing#article-${slug(item.title)}`,
-      hay: plainText(`${item.title} ${item.description} ${item.venue} writing`),
+      hay: plainText(`${item.title} ${item.description} ${item.venue} ${tagText(item.tags)} writing`),
     });
   }
 

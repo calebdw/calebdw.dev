@@ -1,14 +1,17 @@
 ---
 import { getCollection } from "astro:content";
 import InlineCode from "@/components/InlineCode.astro";
+import Tags from "@/components/Tags.astro";
 import Base from "@/layouts/Base.astro";
 import { articles, site, slug } from "@/data/site";
+import type { Tag } from "@/data/tags";
 
 const local = (await getCollection("writing"))
   .filter((post) => !post.data.draft || import.meta.env.DEV)
   .map((post) => ({
     title: post.data.title,
     description: post.data.description,
+    tags: post.data.tags as readonly Tag[],
     published: post.data.published,
     href: `/writing/${post.id}`,
     venue: null as string | null,
@@ -17,6 +20,7 @@ const local = (await getCollection("writing"))
 const guest = articles.map((item) => ({
   title: item.title,
   description: item.description,
+  tags: item.tags as readonly Tag[],
   published: new Date(item.published),
   href: item.href,
   venue: new URL(item.href).hostname.replace(/^www\./, ""),
@@ -49,15 +53,18 @@ const posts = [...local, ...guest].sort(
         {posts.map((post) => (
           <li id={`article-${slug(post.title)}`}>
             <a href={post.href}>
-              <time datetime={post.published.toISOString()}>
-                {post.published.toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "short",
-                  day: "numeric",
-                  timeZone: "UTC",
-                })}
-                {post.venue ? ` · ${post.venue}` : ""}
-              </time>
+              <div class="posts-meta">
+                <time datetime={post.published.toISOString()}>
+                  {post.published.toLocaleDateString("en-US", {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric",
+                    timeZone: "UTC",
+                  })}
+                  {post.venue ? ` · ${post.venue}` : ""}
+                </time>
+                <Tags tags={post.tags} />
+              </div>
               <h2>
                 <InlineCode text={post.title} />
                 {post.venue ? (

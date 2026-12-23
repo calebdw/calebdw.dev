@@ -1036,6 +1036,12 @@ a.card:hover {
   color: var(--muted);
 }
 
+.post-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 0.7rem;
+}
+
 .post-draft {
   color: var(--yellow);
 }
@@ -1694,7 +1700,10 @@ a.card:hover {
   gap: 0.1rem;
 }
 
-.posts time {
+.posts-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
   font-family: var(--mono);
   font-size: 0.75rem;
   color: var(--comment);
