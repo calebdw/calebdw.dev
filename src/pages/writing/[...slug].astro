@@ -44,6 +44,7 @@ const hasToc = headings.filter((heading) => heading.depth === 2).length > 2;
   <article class="post">
     <header class="post-head">
       <p class="post-meta">
+        {post.data.draft ? <span class="post-draft">draft</span> : null}
         <time datetime={post.data.published.toISOString()}>
           {post.data.published.toLocaleDateString("en-US", {
             year: "numeric",
@@ -53,11 +54,10 @@ const hasToc = headings.filter((heading) => heading.depth === 2).length > 2;
           })}
         </time>
         <span>{minutes} min read</span>
-        <Tags tags={post.data.tags} />
-        {post.data.draft ? <span class="post-draft">draft</span> : null}
       </p>
       <h1><InlineCode text={post.data.title} /></h1>
       <p class="post-dek"><InlineCode text={post.data.description} /></p>
+      <Tags tags={post.data.tags} />
     </header>
     {
       hasToc ? (

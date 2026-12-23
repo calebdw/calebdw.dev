@@ -12,6 +12,7 @@ const local = (await getCollection("writing"))
     title: post.data.title,
     description: post.data.description,
     tags: post.data.tags as readonly Tag[],
+    draft: post.data.draft,
     published: post.data.published,
     href: `/writing/${post.id}`,
     venue: null as string | null,
@@ -21,6 +22,7 @@ const guest = articles.map((item) => ({
   title: item.title,
   description: item.description,
   tags: item.tags as readonly Tag[],
+  draft: false,
   published: new Date(item.published),
   href: item.href,
   venue: new URL(item.href).hostname.replace(/^www\./, ""),
@@ -54,6 +56,7 @@ const posts = [...local, ...guest].sort(
           <li id={`article-${slug(post.title)}`}>
             <a href={post.href}>
               <div class="posts-meta">
+                {post.draft ? <span class="post-draft">draft</span> : null}
                 <time datetime={post.published.toISOString()}>
                   {post.published.toLocaleDateString("en-US", {
                     year: "numeric",
@@ -63,7 +66,6 @@ const posts = [...local, ...guest].sort(
                   })}
                   {post.venue ? ` · ${post.venue}` : ""}
                 </time>
-                <Tags tags={post.tags} />
               </div>
               <h2>
                 <InlineCode text={post.title} />
@@ -74,6 +76,7 @@ const posts = [...local, ...guest].sort(
                 ) : null}
               </h2>
               <p><InlineCode text={post.description} /></p>
+              <Tags tags={post.tags} />
             </a>
           </li>
         ))}
