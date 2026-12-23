@@ -53,6 +53,7 @@ const posts = [...local, ...guest].sort(
                   year: "numeric",
                   month: "short",
                   day: "numeric",
+                  timeZone: "UTC",
                 })}
                 {post.venue ? ` · ${post.venue}` : ""}
               </time>
