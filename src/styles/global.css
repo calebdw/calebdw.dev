@@ -1347,7 +1347,8 @@ a.card:hover {
   color: var(--red);
 }
 
-.code-copy svg {
+.code-copy svg,
+.callout-title svg {
   width: 1.1rem;
   height: 1.1rem;
   flex: 0 0 auto;
@@ -1356,6 +1357,60 @@ a.card:hover {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.callout {
+  --tone: var(--blue);
+  margin-block: 1.8rem;
+  padding: 1rem 1.25rem 1.1rem;
+  background: color-mix(in srgb, var(--tone) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone) 32%, transparent);
+  border-radius: 0.5rem;
+}
+
+.callout-tip {
+  --tone: var(--green);
+}
+
+.callout-important {
+  --tone: var(--magenta);
+}
+
+.callout-warning {
+  --tone: var(--yellow);
+}
+
+.callout-caution {
+  --tone: var(--red);
+}
+
+.callout > * {
+  margin-block: 0 0.9rem;
+}
+
+.callout > :last-child {
+  margin-bottom: 0;
+}
+
+.callout > .callout-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.45rem;
+  font-family: var(--sans);
+  font-size: 1.05rem;
+  font-weight: 560;
+  line-height: 1.4;
+  color: var(--tone);
+}
+
+.callout > .callout-title:last-child {
+  margin-bottom: 0;
+}
+
+.callout .code-frame {
+  --pad: 1.15rem;
+  margin-inline: 0;
 }
 
 .table-wrap {
