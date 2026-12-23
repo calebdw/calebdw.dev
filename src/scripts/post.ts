@@ -1,3 +1,5 @@
+import { copyText } from "@/scripts/clipboard";
+
 const COPIED_MS = 1600;
 const COPY_ICON =
   "M11 9h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1";
@@ -46,7 +48,6 @@ function tableMarkdown(table: HTMLTableElement) {
 }
 
 function addCopy(frame: Element, name: string, read: () => string) {
-  if (!navigator.clipboard) return;
   const button = document.createElement("button");
   button.type = "button";
   button.className = "copy";
@@ -62,7 +63,7 @@ function addCopy(frame: Element, name: string, read: () => string) {
   let timer = 0;
   button.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(read());
+      await copyText(read());
       show(DONE_ICON, "Copied", "done");
     } catch {
       show(FAIL_ICON, "Copy failed", "failed");

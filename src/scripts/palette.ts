@@ -1,3 +1,5 @@
+import { copyText } from "@/scripts/clipboard";
+
 type Entry = {
   id: string;
   label: string;
@@ -264,7 +266,7 @@ export function initPalette() {
 
   const yankText = async (text: string, msg: string) => {
     try {
-      await navigator.clipboard.writeText(text);
+      await copyText(text);
     } catch {
       /* ignore */
     }
