@@ -35,7 +35,7 @@ const hasToc = headings.filter((heading) => heading.depth === 2).length > 2;
 ---
 
 <Base
-  title={plainText(post.data.title)}
+  title={post.data.title}
   description={plainText(post.data.description)}
   file={`${post.id}.md`}
   image={`/og/${post.id}.png`}
@@ -55,7 +55,7 @@ const hasToc = headings.filter((heading) => heading.depth === 2).length > 2;
         </time>
         <span>{minutes} min read</span>
       </p>
-      <h1><InlineCode text={post.data.title} /></h1>
+      <h1>{post.data.title}</h1>
       <p class="post-dek"><InlineCode text={post.data.description} /></p>
       <Tags tags={post.data.tags} />
     </header>

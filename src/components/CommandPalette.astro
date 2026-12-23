@@ -9,7 +9,7 @@ const hits = [
   ...searchIndex(),
   ...posts.map((post) => ({
     id: `post-${post.id}`,
-    label: plainText(post.data.title),
+    label: post.data.title,
     hint: "writing",
     href: `/writing/${post.id}`,
     hay: plainText(`${post.data.title} ${post.data.description} ${tagText(post.data.tags)} writing`),

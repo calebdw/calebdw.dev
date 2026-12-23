@@ -68,7 +68,7 @@ const posts = [...local, ...guest].sort(
                 </time>
               </div>
               <h2>
-                <InlineCode text={post.title} />
+                {post.title}
                 {post.venue ? (
                   <>
                     {"\u00A0"}<span class="ext" role="img" aria-label="external link">↗</span>

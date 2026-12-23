@@ -1,5 +1,5 @@
 ---
-title: Style guide, with every `element` a post can use
+title: Style guide, with every element a post can use
 description: A permanent draft for checking how posts look. It shows up in `npm run dev` and never on the live site.
 published: 2020-01-01
 tags: [testing, tooling]

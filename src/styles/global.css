@@ -1057,11 +1057,6 @@ a.card:hover {
   margin: 0 0 1.1rem;
 }
 
-.post-head h1 code {
-  font-size: 0.88em;
-  color: var(--cyan);
-}
-
 .post-dek {
   margin: 0;
   font-family: var(--sans);
@@ -1239,7 +1234,7 @@ a.card:hover {
 
 .post-body :not(pre) > code,
 .post-dek code,
-.posts code {
+.posts p code {
   font-size: 0.84em;
   padding: 0.14em 0.38em;
   border: 1px solid color-mix(in srgb, var(--cyan) 22%, transparent);

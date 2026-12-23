@@ -600,7 +600,7 @@ export function searchIndex(): SearchHit[] {
   for (const item of articles) {
     hits.push({
       id: `article-${item.title}`,
-      label: plainText(item.title),
+      label: item.title,
       hint: item.venue,
       href: `/writing#article-${slug(item.title)}`,
       hay: plainText(`${item.title} ${item.description} ${item.venue} ${tagText(item.tags)} writing`),

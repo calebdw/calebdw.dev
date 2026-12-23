@@ -2,7 +2,6 @@ import { getCollection } from "astro:content";
 import type { APIContext, InferGetStaticPropsType } from "astro";
 import { site } from "@/data/site";
 import { renderCard } from "@/og";
-import { plainText } from "@/text";
 
 export async function getStaticPaths() {
   const posts = await getCollection("writing", ({ data }) => {
@@ -11,7 +10,7 @@ export async function getStaticPaths() {
 
   return posts.map((post) => ({
     params: { slug: post.id },
-    props: { title: plainText(post.data.title) },
+    props: { title: post.data.title },
   }));
 }
 

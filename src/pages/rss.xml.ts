@@ -8,14 +8,14 @@ export async function GET(context: APIContext) {
   const posts = (await getCollection("writing")).filter((post) => !post.data.draft);
   const items = [
     ...posts.map((post) => ({
-      title: plainText(post.data.title),
+      title: post.data.title,
       description: plainText(post.data.description),
       pubDate: post.data.published,
       link: `/writing/${post.id}`,
       categories: [...post.data.tags],
     })),
     ...articles.map((item) => ({
-      title: plainText(item.title),
+      title: item.title,
       description: plainText(item.description),
       pubDate: new Date(item.published),
       link: item.href,
