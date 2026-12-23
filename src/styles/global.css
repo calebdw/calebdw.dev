@@ -1326,8 +1326,34 @@ a.card:hover {
   border: 0;
   border-radius: 0 0 0.5rem 0.5rem;
   background: none !important;
-  scrollbar-width: thin;
-  scrollbar-color: var(--gutter) transparent;
+}
+
+.code-frame pre::-webkit-scrollbar,
+.table-wrap::-webkit-scrollbar {
+  height: 0.75rem;
+}
+
+.code-frame pre::-webkit-scrollbar-track {
+  border-top: 1px solid var(--border);
+}
+
+.code-frame pre::-webkit-scrollbar-thumb,
+.table-wrap::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 1rem;
+  background: var(--comment) content-box;
+}
+
+.code-frame pre::-webkit-scrollbar-thumb:hover,
+.table-wrap::-webkit-scrollbar-thumb:hover {
+  background-color: var(--blue);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .code-frame pre,
+  .table-wrap {
+    scrollbar-color: var(--comment) transparent;
+  }
 }
 
 .code-frame pre span[style*="#51597D" i] {
@@ -1459,8 +1485,6 @@ a.card:hover {
 .table-wrap {
   margin-block: 1.6rem 1.9rem;
   overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--gutter) transparent;
 }
 
 .post-body table {
