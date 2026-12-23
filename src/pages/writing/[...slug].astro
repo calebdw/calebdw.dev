@@ -4,13 +4,11 @@ import InlineCode from "@/components/InlineCode.astro";
 import Tags from "@/components/Tags.astro";
 import Toc from "@/components/Toc.astro";
 import Base from "@/layouts/Base.astro";
-import { formatDate, readingMinutes } from "@/posts";
+import { formatDate, isVisible, readingMinutes } from "@/posts";
 import { plainText } from "@/text";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("writing", ({ data }) => {
-    return !data.draft || import.meta.env.DEV;
-  });
+  const posts = await getCollection("writing", isVisible);
 
   return posts.map((post) => ({
     params: { slug: post.id },
@@ -23,7 +21,7 @@ const LinkPreview = import.meta.env.DEV
   : null;
 
 const { post } = Astro.props;
-const { draft, published } = post.data;
+const { published } = post.data;
 const { Content, headings } = await render(post);
 
 const hasToc = headings.filter((heading) => heading.depth === 2).length > 2;
@@ -39,8 +37,7 @@ const hasToc = headings.filter((heading) => heading.depth === 2).length > 2;
   <article class="post">
     <header class="post-head">
       <p class="post-meta">
-        {draft ? <span class="post-draft">draft</span> : null}
-        {!draft && published ? <time datetime={published.toISOString()}>{formatDate(published)}</time> : null}
+        {published ? <time datetime={published.toISOString()}>{formatDate(published)}</time> : <span class="post-draft">draft</span>}
         <span>{readingMinutes(post.body)} min read</span>
       </p>
       <h1>{post.data.title}</h1>

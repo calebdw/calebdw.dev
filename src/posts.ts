@@ -13,6 +13,9 @@ export interface PostSummary {
   venue: string | null;
 }
 
+export const isVisible = ({ data }: { data: { published?: Date } }) =>
+  import.meta.env.DEV || Boolean(data.published);
+
 const WORDS_PER_MINUTE = 230;
 
 export function readingMinutes(body = "") {
@@ -39,14 +42,13 @@ const newestFirst = (a: PostSummary, b: PostSummary) =>
   a.title.localeCompare(b.title);
 
 export async function listPosts(): Promise<PostSummary[]> {
-  const local = (await getCollection("writing"))
-    .filter((post) => !post.data.draft || import.meta.env.DEV)
-    .map((post) => ({
-      ...post.data,
-      minutes: readingMinutes(post.body),
-      href: `/writing/${post.id}`,
-      venue: null,
-    }));
+  const local = (await getCollection("writing", isVisible)).map((post) => ({
+    ...post.data,
+    draft: !post.data.published,
+    minutes: readingMinutes(post.body),
+    href: `/writing/${post.id}`,
+    venue: null,
+  }));
 
   const guest = articles.map((item) => ({
     title: item.title,

@@ -1,8 +1,8 @@
 ---
 title: Style guide, with every element a post can use
 description: A permanent draft for checking how posts look. It shows up in `npm run dev` and never on the live site.
+published:
 tags: [testing, tooling]
-draft: true
 ---
 
 This paragraph has **bold text**, *italic text*, ~~struck text~~, `inline code`, a [link to another site](https://github.com/calebdw), and a [link to a section](#code). It also has a footnote.[^1] Straight quotes become "curly" ones, and three dots become an ellipsis...

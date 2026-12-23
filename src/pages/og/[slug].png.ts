@@ -2,11 +2,10 @@ import { getCollection } from "astro:content";
 import type { APIContext, InferGetStaticPropsType } from "astro";
 import { site } from "@/data/site";
 import { renderCard } from "@/og";
+import { isVisible } from "@/posts";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("writing", ({ data }) => {
-    return !data.draft || import.meta.env.DEV;
-  });
+  const posts = await getCollection("writing", isVisible);
 
   return posts.map((post) => ({
     params: { slug: post.id },

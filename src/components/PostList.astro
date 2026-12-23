@@ -18,10 +18,11 @@ const { posts, tag } = Astro.props;
     <li id={`article-${slug(post.title)}`}>
       <a class="posts-link" href={post.href}>
         <div class="posts-meta">
-          {post.draft ? <span class="post-draft">draft</span> : null}
-          {!post.draft && post.published ? (
+          {post.published ? (
             <time datetime={post.published.toISOString()}>{formatDate(post.published)}</time>
-          ) : null}
+          ) : (
+            <span class="post-draft">draft</span>
+          )}
           <span>{post.minutes} min read</span>
           {post.venue ? <span>{post.venue}</span> : null}
         </div>

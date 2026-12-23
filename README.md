@@ -28,7 +28,7 @@ In dev, every post ends with a preview of its link card on X, LinkedIn, Discord 
 
 To title a table, put `Table: Your title` on its own line above it, with a blank line between.
 
-Drafts (`draft: true`) only appear in dev, listed first. They need no `published` date, but a published post does.
+A post with a `published` date is live. Left empty (`published:`) it is a draft, which only appears in dev, listed first.
 
 Give a post up to three `tags`. The allowed ones are listed in `src/data/tags.ts`, and any other fails the build. Each tag in use gets a page at `/writing/tags/<tag>`.
 

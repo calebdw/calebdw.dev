@@ -5,7 +5,7 @@ import { tags, tagText } from "@/data/tags";
 import { listPosts } from "@/posts";
 import { plainText } from "@/text";
 
-const posts = (await getCollection("writing")).filter((post) => !post.data.draft);
+const posts = (await getCollection("writing")).filter((post) => post.data.published);
 const used = new Set((await listPosts()).filter((post) => !post.draft).flatMap((post) => post.tags));
 const hits = [
   ...searchIndex(),
