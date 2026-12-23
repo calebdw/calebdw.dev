@@ -44,7 +44,16 @@ export const nav = [
   { id: "cv", label: "cv", file: "cv.tex", href: "/cv" },
 ] as const;
 
-export const kit = [
+type KitItem =
+  | { key: string; parts: readonly { label: string; href?: string }[] }
+  | { key: string; value: string; href?: string; mark?: "latex" };
+
+type KitGroup = {
+  section: string;
+  items: readonly KitItem[];
+};
+
+export const kit: readonly KitGroup[] = [
   {
     section: "system",
     items: [
@@ -132,7 +141,7 @@ export const kit = [
       },
     ],
   },
-] as const;
+];
 
 type Package = {
   name: string;
