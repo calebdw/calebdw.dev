@@ -26,8 +26,8 @@
   --teal: #1abc9c;
   --red: #f7768e;
   --border: color-mix(in srgb, var(--gutter) 70%, transparent);
-  --sans: "Outfit", "Segoe UI", sans-serif;
-  --serif: "Source Serif 4", "Iowan Old Style", "Palatino Linotype", serif;
+  --sans: "Outfit Variable", "Segoe UI", sans-serif;
+  --serif: "Source Serif 4 Variable", "Iowan Old Style", "Palatino Linotype", serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   --chrome: 2.6rem;
   --status: 1.7rem;
