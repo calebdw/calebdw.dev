@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from "astro:content";
+import Toc from "@/components/Toc.astro";
 import Base from "@/layouts/Base.astro";
 
 export async function getStaticPaths() {
@@ -14,22 +15,60 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+
+const words = (post.body ?? "")
+  .replace(/<!--[\s\S]*?-->/g, "")
+  .replace(/^```[\s\S]*?^```/gm, "")
+  .replace(/^\|.*$/gm, "")
+  .split(/\s+/)
+  .filter((word) => /\w/.test(word)).length;
+const minutes = Math.max(1, Math.round(words / 230));
+const hasToc = headings.filter((heading) => heading.depth === 2).length > 2;
 ---
 
 <Base title={post.data.title} description={post.data.description} file={`${post.id}.md`}>
-  <p class="kicker">
-    <time datetime={post.data.published.toISOString()}>
-      {post.data.published.toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-        timeZone: "UTC",
-      })}
-    </time>
-  </p>
-  <h1>{post.data.title}</h1>
-  <div class="prose">
-    <Content />
-  </div>
+  <article class="post">
+    <header class="post-head">
+      <p class="post-meta">
+        <time datetime={post.data.published.toISOString()}>
+          {post.data.published.toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            timeZone: "UTC",
+          })}
+        </time>
+        <span>{minutes} min read</span>
+        {post.data.draft ? <span class="post-draft">draft</span> : null}
+      </p>
+      <h1>{post.data.title}</h1>
+      <p class="post-lede">{post.data.description}</p>
+    </header>
+    {
+      hasToc ? (
+        <>
+          <details class="post-toc-inline">
+            <summary>Contents</summary>
+            <Toc headings={headings} />
+          </details>
+          <nav class="post-toc" aria-label="Contents">
+            <p>Contents</p>
+            <Toc headings={headings} />
+          </nav>
+        </>
+      ) : null
+    }
+    <div class="prose post-body">
+      <Content />
+    </div>
+    <footer class="post-foot">
+      <a href="/writing">← All writing</a>
+    </footer>
+  </article>
 </Base>
+
+<script>
+  import { initPost } from "@/scripts/post";
+  initPost();
+</script>

@@ -1,0 +1,37 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+
+type Section = MarkdownHeading & { children: MarkdownHeading[] };
+
+const sections: Section[] = [];
+for (const heading of headings) {
+  if (heading.slug === "footnote-label") continue;
+  if (heading.depth === 2) sections.push({ ...heading, children: [] });
+  else if (heading.depth === 3) sections.at(-1)?.children.push(heading);
+}
+---
+
+<ol class="toc-list">
+  {
+    sections.map((section) => (
+      <li>
+        <a href={`#${section.slug}`}>{section.text}</a>
+        {section.children.length > 0 ? (
+          <ol>
+            {section.children.map((child) => (
+              <li>
+                <a href={`#${child.slug}`}>{child.text}</a>
+              </li>
+            ))}
+          </ol>
+        ) : null}
+      </li>
+    ))
+  }
+</ol>
