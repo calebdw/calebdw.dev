@@ -1413,9 +1413,10 @@ a.card:hover {
   margin-bottom: 0;
 }
 
-.callout .code-frame {
+.post-body :is(.callout, blockquote) .code-frame {
   --pad: 1.15rem;
   margin-inline: 0;
+  font-style: normal;
 }
 
 .table-wrap {
