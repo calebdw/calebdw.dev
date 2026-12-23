@@ -1,0 +1,159 @@
+---
+title: Style guide, with every element a post can use
+description: A permanent draft for checking how posts look. It shows up in local development and never on the live site.
+published: 2020-01-01
+draft: true
+---
+
+This paragraph has **bold text**, *italic text*, ~~struck text~~, `inline code`, a [link to another site](https://github.com/calebdw), and a [link to a section](#code). It also has a footnote.[^1] Straight quotes become "curly" ones, and three dots become an ellipsis...
+
+A second paragraph shows the spacing between them. Long inline code such as `App\Providers\AuthServiceProvider::registerPermissionGates()` should wrap cleanly instead of pushing the page sideways on a phone.
+
+## Callouts
+
+> [!NOTE]
+> Something worth knowing, even when skimming.
+
+> [!TIP]
+> A better or easier way to do something.
+
+> [!IMPORTANT]
+> Something the reader needs in order to succeed.
+
+> [!WARNING]
+> Something that needs attention now to avoid a problem.
+
+> [!CAUTION]
+> Something that can go badly wrong.
+
+### With a custom title
+
+> [!TIP] Profile an *empty* test first
+> Whatever it does, every test does.
+
+### With other elements inside
+
+> [!NOTE]
+> A callout can hold more than one paragraph, plus lists and code.
+>
+> - Lists work
+> - So does `inline code`
+>
+> ```php
+> expect($invoice->hasLateFee())->toBeTrue();
+> ```
+
+## Quotes
+
+> A plain quote has no marker. It can include *emphasis*, `code` and [links](https://github.com/calebdw).
+>
+> It can also run to a second paragraph.
+
+## Code
+
+A short PHP block:
+
+```php
+final class LateFee
+{
+    // Comments should stay readable.
+    public function __construct(
+        private readonly int $days = 30,
+    ) {}
+
+    public function appliesTo(Invoice $invoice): bool
+    {
+        return $invoice->due_at->addDays($this->days)->isPast();
+    }
+}
+```
+
+A line too long to fit, which scrolls inside its own block:
+
+```sql
+SELECT customers.name, count(invoices.id) AS overdue FROM customers JOIN invoices ON invoices.customer_id = customers.id WHERE invoices.due_at < now() GROUP BY customers.name;
+```
+
+A diff:
+
+```diff
+- $kernel->discoverCommands();
++ $kernel->addCommands($manifest->consoleCommands());
+```
+
+A shell command:
+
+```sh
+jj log -r 'master::@'
+```
+
+A block with no language:
+
+```
+24:28 -> 1:52
+```
+
+## Lists
+
+- A bulleted item
+- An item long enough to wrap onto a second line, so you can check that the wrapped text lines up with the text above it and not with the bullet
+  - A nested item
+  - Another nested item
+- A last item
+
+1. A numbered item
+2. Another one
+   1. A nested step
+   2. Another nested step
+3. A last item
+
+- [x] A finished task
+- [ ] An unfinished task
+
+## Tables
+
+| Page | Before | After | Change |
+|---|---:|---:|---:|
+| Home | 203.3 ms | **191.2 ms** | −6% |
+| Orders | 205.8 ms | **208.2 ms** | +1% |
+| `customers.show` | 232.9 ms | **244.2 ms** | +5% |
+
+A wide table, which scrolls on its own on a phone:
+
+| Test | Xdebug off: before | Now | Faster | Xdebug on: before | Now | Faster |
+|---|---|---|---|---|---|---|
+| Empty feature test | 108.0 ms | 6.7 ms | 16× | 172.6 ms | 21.8 ms | 7.9× |
+| Signed-in page | 187.3 ms | 20.5 ms | 9.1× | 339.0 ms | 56.4 ms | 6.0× |
+
+## Headings
+
+### A third-level heading with `code`
+
+Second- and third-level headings appear in the contents list.
+
+#### A fourth-level heading
+
+Fourth-level headings don't.
+
+## Images
+
+![The site's social card, used here as a sample image](/og.png)
+
+## Everything else
+
+Press <kbd>:</kbd> to open the command palette, or <kbd>g</kbd> <kbd>g</kbd> to jump to the top.
+
+<details>
+<summary>A collapsed section</summary>
+
+Its contents can use **Markdown** too.
+
+</details>
+
+A horizontal rule:
+
+---
+
+And the text after it.
+
+[^1]: Footnotes collect at the end of the post, each with a link back to where it was used.

@@ -11,7 +11,9 @@ npm run dev
 
 ## Writing
 
-Posts live in `src/content/writing`. Callouts use GitHub's syntax, with an optional title:
+Posts live in `src/content/writing`. `style-guide.md` is a permanent draft showing every element, at `/writing/style-guide` in dev only.
+
+Callouts use GitHub's syntax, with an optional title:
 
 ```md
 > [!TIP] Measure first
