@@ -120,18 +120,24 @@ A block with no language:
 
 ## Tables
 
+To give a table a title, put a line starting with `Table:` above it:
+
+Table: Page load times, before and after
+
 | Page | Before | After | Change |
 |---|---:|---:|---:|
 | Home | 203.3 ms | **191.2 ms** | −6% |
 | Orders | 205.8 ms | **208.2 ms** | +1% |
 | `customers.show` | 232.9 ms | **244.2 ms** | +5% |
 
-A wide table, which scrolls on its own on a phone:
+A table too wide to fit, which scrolls inside its own area:
 
-| Test | Xdebug off: before | Now | Faster | Xdebug on: before | Now | Faster |
-|---|---|---|---|---|---|---|
-| Empty feature test | 108.0 ms | 6.7 ms | 16× | 172.6 ms | 21.8 ms | 7.9× |
-| Signed-in page | 187.3 ms | 20.5 ms | 9.1× | 339.0 ms | 56.4 ms | 6.0× |
+Table: Sample data for each round, with `xdebug` off
+
+| Test | Before | Round 1 | Round 2 | Round 3 | Round 4 | Round 5 | Round 6 | Now | Faster |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Empty feature test | 108.0 ms | 81.4 ms | 60.2 ms | 41.9 ms | 25.3 ms | 14.8 ms | 9.1 ms | 6.7 ms | 16× |
+| Signed-in page | 187.3 ms | 150.6 ms | 118.0 ms | 84.7 ms | 59.2 ms | 38.4 ms | 26.9 ms | 20.5 ms | 9.1× |
 
 ## Headings
 

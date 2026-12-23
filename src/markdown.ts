@@ -25,6 +25,7 @@ const callouts: Record<string, { label: string; icon: string }> = {
   },
 };
 
+const tableTitle = /^\s*Table:\s+/;
 const calloutMarker = /^\s*\[!(\w+)\][^\S\n]*/;
 
 export const postPlugins: HastPlugins = [
@@ -159,16 +160,48 @@ export const postPlugins: HastPlugins = [
     element: {
       filter: ["table"],
       visit(node, ctx) {
-        ctx.wrapNode(node, {
-          type: "element",
+        const siblings = ctx.parent(node).children.slice(0, ctx.indexOf(node));
+        const above = siblings.findLast(
+          (child) => child.type !== "text" || child.value.trim() !== "",
+        );
+        const lead =
+          above?.type === "element" && above.tagName === "p" ? above.children[0] : undefined;
+        const title =
+          above?.type === "element" && lead?.type === "text" && tableTitle.test(lead.value)
+            ? above
+            : undefined;
+        const wrap = {
+          type: "element" as const,
           tagName: "div",
           properties: {
             className: ["table-wrap"],
             role: "region",
-            ariaLabel: "Table",
+            ariaLabel: title ? ctx.textContent(title).replace(tableTitle, "") : "Table",
             tabIndex: 0,
           },
           children: [],
+        };
+        if (!title || lead?.type !== "text") {
+          ctx.wrapNode(node, wrap);
+          return;
+        }
+        ctx.replaceNode(title, []);
+        ctx.replaceNode(node, {
+          type: "element",
+          tagName: "figure",
+          properties: { className: ["table-figure"] },
+          children: [
+            {
+              type: "element",
+              tagName: "figcaption",
+              properties: {},
+              children: [
+                { type: "text", value: lead.value.replace(tableTitle, "") },
+                ...title.children.slice(1),
+              ],
+            },
+            { ...wrap, children: [node] },
+          ],
         });
       },
     },

@@ -1460,6 +1460,23 @@ a.card:hover {
   font-style: normal;
 }
 
+.table-figure {
+  margin: 2rem 0 1.9rem;
+}
+
+.table-figure > figcaption {
+  margin: 0 2rem 0.5rem 0;
+  font-family: var(--sans);
+  font-size: 1.05rem;
+  font-weight: 560;
+  line-height: 1.4;
+  color: var(--fg);
+}
+
+.table-figure .table-wrap {
+  margin-block: 0;
+}
+
 .table-frame {
   position: relative;
 }
@@ -1470,6 +1487,11 @@ a.card:hover {
   opacity: 0;
 }
 
+.table-figure .table-frame > .copy {
+  top: -2.3rem;
+}
+
+.table-figure:hover .table-frame > .copy,
 .table-frame:hover > .copy,
 .table-frame > .copy:focus-visible,
 .table-frame > .copy:not([data-state=""]) {

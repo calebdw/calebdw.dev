@@ -85,7 +85,11 @@ function initCopy() {
     frame.className = "table-frame";
     wrap.replaceWith(frame);
     frame.append(wrap);
-    addCopy(frame, "Copy table as Markdown", () => tableMarkdown(table));
+    const title = frame.parentElement?.querySelector(":scope > figcaption");
+    addCopy(frame, "Copy table as Markdown", () => {
+      const heading = title ? `**${title.textContent?.trim()}**\n\n` : "";
+      return heading + tableMarkdown(table);
+    });
   });
 }
 

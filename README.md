@@ -26,4 +26,6 @@ Each post gets its own link card image, built from its title by `src/og.ts`.
 
 In dev, every post ends with a preview of its link card on X, LinkedIn, Discord and Slack.
 
+To title a table, put `Table: Your title` on its own line above it, with a blank line between.
+
 For keyboard keys, use `<kbd>Ctrl</kbd> + <kbd>P</kbd>`.
