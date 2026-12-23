@@ -31,7 +31,13 @@ const minutes = Math.max(1, Math.round(words / 230));
 const hasToc = headings.filter((heading) => heading.depth === 2).length > 2;
 ---
 
-<Base title={post.data.title} description={post.data.description} file={`${post.id}.md`}>
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  file={`${post.id}.md`}
+  image={`/og/${post.id}.png`}
+  published={post.data.published}
+>
   <article class="post">
     <header class="post-head">
       <p class="post-meta">

@@ -22,6 +22,8 @@ Callouts use GitHub's syntax, with an optional title:
 
 A blockquote without a marker is a plain quote.
 
+Each post gets its own link card image, built from its title by `src/og.ts`.
+
 In dev, every post ends with a preview of its link card on X, LinkedIn, Discord and Slack.
 
 For keyboard keys, use `<kbd>Ctrl</kbd> + <kbd>P</kbd>`.
