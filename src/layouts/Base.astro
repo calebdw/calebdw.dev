@@ -76,7 +76,7 @@ const ft = fts[ext] ?? { label: ext || "text", icon: "\uF15B" };
           {
             nav.map((item) => (
               <a
-                class="tab"
+                class:list={["tab", { "is-active": item.href !== "/" && current.startsWith(`${item.href}/`) }]}
                 href={item.href}
                 aria-current={current === item.href ? "page" : undefined}
               >
