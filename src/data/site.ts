@@ -457,6 +457,7 @@ export const articles = [
     description:
       "Guest post for Rector. A rule that only adds `declare(strict_types=1)` to files that are already type-safe.",
     published: "2026-02-01",
+    minutes: 6,
     tags: ["php", "tooling"] satisfies readonly Tag[],
     href: "https://getrector.com/blog/introducing-safe-and-progressive-strict-type-adoption-rule",
     venue: "Rector",

@@ -4,6 +4,7 @@ import InlineCode from "@/components/InlineCode.astro";
 import Tags from "@/components/Tags.astro";
 import Toc from "@/components/Toc.astro";
 import Base from "@/layouts/Base.astro";
+import { formatDate, readingMinutes } from "@/posts";
 import { plainText } from "@/text";
 
 export async function getStaticPaths() {
@@ -22,15 +23,9 @@ const LinkPreview = import.meta.env.DEV
   : null;
 
 const { post } = Astro.props;
+const { draft, published } = post.data;
 const { Content, headings } = await render(post);
 
-const words = (post.body ?? "")
-  .replace(/<!--[\s\S]*?-->/g, "")
-  .replace(/^```[\s\S]*?^```/gm, "")
-  .replace(/^\|.*$/gm, "")
-  .split(/\s+/)
-  .filter((word) => /\w/.test(word)).length;
-const minutes = Math.max(1, Math.round(words / 230));
 const hasToc = headings.filter((heading) => heading.depth === 2).length > 2;
 ---
 
@@ -39,21 +34,14 @@ const hasToc = headings.filter((heading) => heading.depth === 2).length > 2;
   description={plainText(post.data.description)}
   file={`${post.id}.md`}
   image={`/og/${post.id}.png`}
-  published={post.data.published}
+  published={published}
 >
   <article class="post">
     <header class="post-head">
       <p class="post-meta">
-        {post.data.draft ? <span class="post-draft">draft</span> : null}
-        <time datetime={post.data.published.toISOString()}>
-          {post.data.published.toLocaleDateString("en-US", {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
-            timeZone: "UTC",
-          })}
-        </time>
-        <span>{minutes} min read</span>
+        {draft ? <span class="post-draft">draft</span> : null}
+        {!draft && published ? <time datetime={published.toISOString()}>{formatDate(published)}</time> : null}
+        <span>{readingMinutes(post.body)} min read</span>
       </p>
       <h1>{post.data.title}</h1>
       <p class="post-dek"><InlineCode text={post.data.description} /></p>

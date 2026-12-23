@@ -3,7 +3,7 @@ import InlineCode from "@/components/InlineCode.astro";
 import Tags from "@/components/Tags.astro";
 import { slug } from "@/data/site";
 import type { Tag } from "@/data/tags";
-import type { PostSummary } from "@/posts";
+import { formatDate, type PostSummary } from "@/posts";
 
 interface Props {
   posts: PostSummary[];
@@ -19,15 +19,11 @@ const { posts, tag } = Astro.props;
       <a class="posts-link" href={post.href}>
         <div class="posts-meta">
           {post.draft ? <span class="post-draft">draft</span> : null}
-          <time datetime={post.published.toISOString()}>
-            {post.published.toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "short",
-              day: "numeric",
-              timeZone: "UTC",
-            })}
-            {post.venue ? ` · ${post.venue}` : ""}
-          </time>
+          {!post.draft && post.published ? (
+            <time datetime={post.published.toISOString()}>{formatDate(post.published)}</time>
+          ) : null}
+          <span>{post.minutes} min read</span>
+          {post.venue ? <span>{post.venue}</span> : null}
         </div>
         <h2>
           {post.title}
