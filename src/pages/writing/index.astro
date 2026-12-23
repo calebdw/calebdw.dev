@@ -18,7 +18,7 @@ const guest = articles.map((item) => ({
   description: item.description,
   published: new Date(item.published),
   href: item.href,
-  venue: item.venue,
+  venue: new URL(item.href).hostname.replace(/^www\./, ""),
 }));
 
 const posts = [...local, ...guest].sort(
@@ -57,7 +57,14 @@ const posts = [...local, ...guest].sort(
                 })}
                 {post.venue ? ` · ${post.venue}` : ""}
               </time>
-              <h2>{post.title}</h2>
+              <h2>
+                {post.title}
+                {post.venue ? (
+                  <>
+                    {"\u00A0"}<span class="ext" role="img" aria-label="external link">↗</span>
+                  </>
+                ) : null}
+              </h2>
               <p>{post.description}</p>
             </a>
           </li>

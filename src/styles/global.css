@@ -1074,6 +1074,18 @@ a.card:hover {
   font-size: 1.2rem;
 }
 
+.posts .ext {
+  font-family: var(--mono);
+  font-size: 0.8em;
+  font-weight: 400;
+  color: var(--comment);
+}
+
+.posts a:hover .ext,
+.posts a:focus-visible .ext {
+  color: var(--fg);
+}
+
 .posts p {
   margin: 0;
   color: var(--fg-dim);
