@@ -100,6 +100,41 @@ export const postPlugins: HastPlugins = [
     },
   },
   {
+    name: "quote-citations",
+    element: {
+      filter: ["blockquote"],
+      visit(node, ctx) {
+        const last = node.children.findLast((child) => child.type === "element");
+        if (last?.type !== "element" || last.tagName !== "p") return;
+        const at = last.children.findLastIndex(
+          (child, index) =>
+            child.type === "text" && (index === 0 ? /(^|\n)\s*[—–]\s*\S?/ : /\n\s*[—–]\s*\S?/).test(child.value),
+        );
+        const text = last.children[at];
+        if (text?.type !== "text") return;
+        const start = Math.max(text.value.lastIndexOf("\n—"), text.value.lastIndexOf("\n–"));
+        const before = start === -1 ? "" : text.value.slice(0, start);
+        const source = text.value.slice(start + 1).replace(/^\s*[—–]\s*/, "");
+        const quote = [
+          ...last.children.slice(0, at),
+          ...(before ? [{ type: "text" as const, value: before }] : []),
+        ];
+        const footer = {
+          type: "element" as const,
+          tagName: "footer",
+          properties: {},
+          children: [{ type: "text" as const, value: source }, ...last.children.slice(at + 1)],
+        };
+        ctx.replaceNode(
+          last,
+          quote.length > 0
+            ? [{ type: "element", tagName: "p", properties: {}, children: quote }, footer]
+            : footer,
+        );
+      },
+    },
+  },
+  {
     name: "heading-anchors",
     element: {
       filter: ["h2", "h3"],

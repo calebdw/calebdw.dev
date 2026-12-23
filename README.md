@@ -20,7 +20,7 @@ Callouts use GitHub's syntax, with an optional title:
 > Types: NOTE, TIP, IMPORTANT, WARNING, CAUTION.
 ```
 
-A blockquote without a marker is a plain quote.
+A blockquote without a marker is a plain quote. End it with `> — Name` to credit someone.
 
 Each post gets its own link card image, built from its title by `src/og.ts`.
 

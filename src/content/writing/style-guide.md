@@ -49,6 +49,12 @@ A second paragraph shows the spacing between them. Long inline code such as `App
 >
 > It can also run to a second paragraph.
 
+With a citation, on a last line that starts with a dash:
+
+> Premature optimization is the root of all evil.
+>
+> — Donald Knuth, [*Structured Programming with go to Statements*](https://doi.org/10.1145/356635.356640)
+
 ## Code
 
 A short PHP block:

@@ -1184,8 +1184,24 @@ a.card:hover {
   margin-block: 0 0.9rem;
 }
 
+.post-body blockquote footer {
+  margin-top: -0.35rem;
+  font-family: var(--sans);
+  font-size: 1rem;
+  font-style: normal;
+  color: var(--fg-dim);
+}
+
+.post-body blockquote footer::before {
+  content: "— ";
+}
+
 .post-body blockquote em {
   font-style: normal;
+}
+
+.post-body blockquote footer em {
+  font-style: italic;
 }
 
 .post-body blockquote > :last-child {
