@@ -1048,9 +1048,10 @@ a.card:hover {
 .post-lede {
   margin: 0;
   font-family: var(--serif);
-  font-size: 1.25rem;
-  line-height: 1.55;
-  color: var(--fg-dim);
+  font-family: var(--sans);
+  font-size: 1.2rem;
+  line-height: 1.5;
+  color: var(--muted);
   text-wrap: pretty;
 }
 
@@ -1059,6 +1060,12 @@ a.card:hover {
   font-size: 1.2rem;
   line-height: 1.7;
   overflow-wrap: break-word;
+}
+
+.post-body > p:first-child {
+  font-size: 1.2em;
+  line-height: 1.6;
+  color: var(--fg);
 }
 
 .post-body > * {
@@ -1200,10 +1207,11 @@ a.card:hover {
 
 .post-body :not(pre) > code {
   font-size: 0.84em;
-  padding: 0.12em 0.32em;
-  border-radius: 0.25rem;
-  background: var(--bg-hl);
-  color: var(--fg);
+  padding: 0.14em 0.38em;
+  border: 1px solid color-mix(in srgb, var(--cyan) 22%, transparent);
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, var(--cyan) 9%, transparent);
+  color: var(--cyan);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
@@ -1414,8 +1422,6 @@ a.card:hover {
 }
 
 .post-body :is(.callout, blockquote) .code-frame {
-  --pad: 1.15rem;
-  margin-inline: 0;
   font-style: normal;
 }
 
@@ -1517,13 +1523,6 @@ a.card:hover {
 
 .post-toc-inline .toc-list {
   margin-top: 0.6rem;
-}
-
-@media (min-width: 860px) {
-  .code-frame {
-    --pad: 1.5rem;
-    margin-inline: calc(-1 * var(--pad) - 1px);
-  }
 }
 
 @media (min-width: 1280px) {
