@@ -5,8 +5,6 @@ published: 2020-01-01
 draft: true
 ---
 
-The large line under the title is the dek. It comes from `description`, and link cards and search results can show it too.
-
 This paragraph has **bold text**, *italic text*, ~~struck text~~, `inline code`, a [link to another site](https://github.com/calebdw), and a [link to a section](#code). It also has a footnote.[^1] Straight quotes become "curly" ones, and three dots become an ellipsis...
 
 A second paragraph shows the spacing between them. Long inline code such as `App\Providers\AuthServiceProvider::registerPermissionGates()` should wrap cleanly instead of pushing the page sideways on a phone.

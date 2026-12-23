@@ -1020,7 +1020,9 @@ a.card:hover {
 }
 
 .post-head {
-  margin-bottom: 2.5rem;
+  margin-bottom: 2.25rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
 }
 
 .post-meta {
@@ -1045,10 +1047,10 @@ a.card:hover {
   margin: 0 0 1.1rem;
 }
 
-.post-lede {
+.post-dek {
   margin: 0;
   font-family: var(--sans);
-  font-size: clamp(1.3rem, 2.6vw, 1.55rem);
+  font-size: clamp(1.4rem, 2.6vw, 1.6rem);
   line-height: 1.42;
   color: var(--fg);
   text-wrap: pretty;
@@ -1059,6 +1061,12 @@ a.card:hover {
   font-size: 1.2rem;
   line-height: 1.7;
   overflow-wrap: break-word;
+}
+
+.post-body > p:first-child {
+  font-size: 1.12em;
+  line-height: 1.65;
+  color: var(--fg);
 }
 
 .post-body > * {

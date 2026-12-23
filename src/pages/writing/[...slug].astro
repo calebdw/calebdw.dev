@@ -53,7 +53,7 @@ const hasToc = headings.filter((heading) => heading.depth === 2).length > 2;
         {post.data.draft ? <span class="post-draft">draft</span> : null}
       </p>
       <h1>{post.data.title}</h1>
-      <p class="post-lede">{post.data.description}</p>
+      <p class="post-dek">{post.data.description}</p>
     </header>
     {
       hasToc ? (
