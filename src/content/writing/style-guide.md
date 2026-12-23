@@ -1,6 +1,6 @@
 ---
-title: Style guide, with every element a post can use
-description: A permanent draft for checking how posts look. It shows up in local development and never on the live site.
+title: Style guide, with every `element` a post can use
+description: A permanent draft for checking how posts look. It shows up in `npm run dev` and never on the live site.
 published: 2020-01-01
 draft: true
 ---

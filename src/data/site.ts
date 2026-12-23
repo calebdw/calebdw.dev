@@ -1,3 +1,5 @@
+import { plainText } from "@/text";
+
 export const site = {
   name: "Caleb White",
   handle: "calebdw",
@@ -452,7 +454,7 @@ export const articles = [
   {
     title: "Introducing Safe and Progressive Strict Type Adoption Rule",
     description:
-      "Guest post for Rector. A rule that only adds declare(strict_types=1) to files that are already type-safe.",
+      "Guest post for Rector. A rule that only adds `declare(strict_types=1)` to files that are already type-safe.",
     published: "2026-02-01",
     href: "https://getrector.com/blog/introducing-safe-and-progressive-strict-type-adoption-rule",
     venue: "Rector",
@@ -596,10 +598,10 @@ export function searchIndex(): SearchHit[] {
   for (const item of articles) {
     hits.push({
       id: `article-${item.title}`,
-      label: item.title,
+      label: plainText(item.title),
       hint: item.venue,
       href: `/writing#article-${slug(item.title)}`,
-      hay: `${item.title} ${item.description} ${item.venue} writing`,
+      hay: plainText(`${item.title} ${item.description} ${item.venue} writing`),
     });
   }
 

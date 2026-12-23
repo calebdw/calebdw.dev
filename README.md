@@ -28,4 +28,6 @@ In dev, every post ends with a preview of its link card on X, LinkedIn, Discord 
 
 To title a table, put `Table: Your title` on its own line above it, with a blank line between.
 
+Titles and descriptions can use backticks for inline code. Link cards and the feed show them as plain text.
+
 For keyboard keys, use `<kbd>Ctrl</kbd> + <kbd>P</kbd>`.

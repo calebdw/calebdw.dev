@@ -1,7 +1,9 @@
 ---
 import { getCollection, render } from "astro:content";
+import InlineCode from "@/components/InlineCode.astro";
 import Toc from "@/components/Toc.astro";
 import Base from "@/layouts/Base.astro";
+import { plainText } from "@/text";
 
 export async function getStaticPaths() {
   const posts = await getCollection("writing", ({ data }) => {
@@ -32,8 +34,8 @@ const hasToc = headings.filter((heading) => heading.depth === 2).length > 2;
 ---
 
 <Base
-  title={post.data.title}
-  description={post.data.description}
+  title={plainText(post.data.title)}
+  description={plainText(post.data.description)}
   file={`${post.id}.md`}
   image={`/og/${post.id}.png`}
   published={post.data.published}
@@ -52,8 +54,8 @@ const hasToc = headings.filter((heading) => heading.depth === 2).length > 2;
         <span>{minutes} min read</span>
         {post.data.draft ? <span class="post-draft">draft</span> : null}
       </p>
-      <h1>{post.data.title}</h1>
-      <p class="post-dek">{post.data.description}</p>
+      <h1><InlineCode text={post.data.title} /></h1>
+      <p class="post-dek"><InlineCode text={post.data.description} /></p>
     </header>
     {
       hasToc ? (

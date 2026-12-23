@@ -1,0 +1,11 @@
+---
+import { splitCode } from "@/text";
+
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+
+{splitCode(text).map((part) => (part.code ? <code>{part.text}</code> : part.text))}

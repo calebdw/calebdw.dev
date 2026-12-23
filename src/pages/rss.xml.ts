@@ -2,19 +2,20 @@ import rss from "@astrojs/rss";
 import { getCollection } from "astro:content";
 import type { APIContext } from "astro";
 import { articles, site } from "@/data/site";
+import { plainText } from "@/text";
 
 export async function GET(context: APIContext) {
   const posts = (await getCollection("writing")).filter((post) => !post.data.draft);
   const items = [
     ...posts.map((post) => ({
-      title: post.data.title,
-      description: post.data.description,
+      title: plainText(post.data.title),
+      description: plainText(post.data.description),
       pubDate: post.data.published,
       link: `/writing/${post.id}`,
     })),
     ...articles.map((item) => ({
-      title: item.title,
-      description: item.description,
+      title: plainText(item.title),
+      description: plainText(item.description),
       pubDate: new Date(item.published),
       link: item.href,
     })),

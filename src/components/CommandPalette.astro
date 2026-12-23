@@ -1,16 +1,17 @@
 ---
 import { getCollection } from "astro:content";
 import { commands, nav, searchIndex } from "@/data/site";
+import { plainText } from "@/text";
 
 const posts = (await getCollection("writing")).filter((post) => !post.data.draft);
 const hits = [
   ...searchIndex(),
   ...posts.map((post) => ({
     id: `post-${post.id}`,
-    label: post.data.title,
+    label: plainText(post.data.title),
     hint: "writing",
     href: `/writing/${post.id}`,
-    hay: `${post.data.title} ${post.data.description} writing`,
+    hay: plainText(`${post.data.title} ${post.data.description} writing`),
   })),
 ];
 const buffers = nav.map((item) => ({
