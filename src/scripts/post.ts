@@ -4,34 +4,88 @@ const COPY_ICON =
 const DONE_ICON = "M20 6 9 17l-5-5";
 const FAIL_ICON = "M18 6 6 18M6 6l12 12";
 
+function inlineMarkdown(node: Node): string {
+  if (node.nodeType === Node.TEXT_NODE) {
+    return (node.textContent ?? "").replace(/\s+/g, " ").replace(/([\\|*_`])/g, "\\$1");
+  }
+  if (!(node instanceof HTMLElement)) return "";
+  if (node.tagName === "CODE") {
+    return `\`${(node.textContent ?? "").replace(/\|/g, "\\|")}\``;
+  }
+  const inner = [...node.childNodes].map(inlineMarkdown).join("");
+  switch (node.tagName) {
+    case "STRONG":
+      return `**${inner}**`;
+    case "EM":
+      return `*${inner}*`;
+    case "DEL":
+      return `~~${inner}~~`;
+    case "KBD":
+      return `<kbd>${inner}</kbd>`;
+    case "A":
+      return `[${inner}](${(node as HTMLAnchorElement).href})`;
+    case "BR":
+      return "<br>";
+    default:
+      return inner;
+  }
+}
+
+function tableMarkdown(table: HTMLTableElement) {
+  const line = (cells: string[]) => `| ${cells.join(" | ")} |`;
+  const [head, ...body] = [...table.rows].map((row) => [...row.cells]);
+  if (!head) return "";
+  const rule = head.map((cell) => {
+    const align = cell.style.textAlign || cell.getAttribute("align");
+    if (align === "right") return "---:";
+    if (align === "center") return ":---:";
+    return "---";
+  });
+  const text = (cells: HTMLTableCellElement[]) => cells.map((cell) => inlineMarkdown(cell).trim());
+  return [line(text(head)), line(rule), ...body.map((cells) => line(text(cells)))].join("\n");
+}
+
+function addCopy(frame: Element, name: string, read: () => string) {
+  if (!navigator.clipboard) return;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "copy";
+  button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path /></svg>';
+  const path = button.querySelector("path");
+  const show = (icon: string, label: string, state = "") => {
+    path?.setAttribute("d", icon);
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    button.dataset.state = state;
+  };
+  show(COPY_ICON, name);
+  let timer = 0;
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(read());
+      show(DONE_ICON, "Copied", "done");
+    } catch {
+      show(FAIL_ICON, "Copy failed", "failed");
+    }
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => show(COPY_ICON, name), COPIED_MS);
+  });
+  frame.append(button);
+}
+
 function initCopy() {
-  document.querySelectorAll<HTMLElement>(".code-frame").forEach((frame) => {
+  document.querySelectorAll(".code-frame").forEach((frame) => {
     const code = frame.querySelector("pre code");
-    if (!code || !navigator.clipboard) return;
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "code-copy";
-    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path /></svg>';
-    const path = button.querySelector("path");
-    const show = (icon: string, label: string, state = "") => {
-      path?.setAttribute("d", icon);
-      button.setAttribute("aria-label", label);
-      button.title = label;
-      button.dataset.state = state;
-    };
-    show(COPY_ICON, "Copy code");
-    let timer = 0;
-    button.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(code.textContent ?? "");
-        show(DONE_ICON, "Copied", "done");
-      } catch {
-        show(FAIL_ICON, "Copy failed", "failed");
-      }
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => show(COPY_ICON, "Copy code"), COPIED_MS);
-    });
-    frame.append(button);
+    if (code) addCopy(frame, "Copy code", () => code.textContent ?? "");
+  });
+  document.querySelectorAll(".table-wrap").forEach((wrap) => {
+    const table = wrap.querySelector("table");
+    if (!table) return;
+    const frame = document.createElement("div");
+    frame.className = "table-frame";
+    wrap.replaceWith(frame);
+    frame.append(wrap);
+    addCopy(frame, "Copy table as Markdown", () => tableMarkdown(table));
   });
 }
 

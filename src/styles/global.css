@@ -1349,7 +1349,7 @@ a.card:hover {
   color: var(--green) !important;
 }
 
-.code-copy {
+.copy {
   position: absolute;
   top: 0;
   right: calc(var(--pad) - 0.5rem);
@@ -1364,19 +1364,19 @@ a.card:hover {
   cursor: pointer;
 }
 
-.code-copy:hover {
+.copy:hover {
   color: var(--fg);
 }
 
-.code-copy[data-state="done"] {
+.copy[data-state="done"] {
   color: var(--green);
 }
 
-.code-copy[data-state="failed"] {
+.copy[data-state="failed"] {
   color: var(--red);
 }
 
-.code-copy svg,
+.copy svg,
 .callout-title svg {
   width: 1.1rem;
   height: 1.1rem;
@@ -1439,6 +1439,28 @@ a.card:hover {
 
 .post-body :is(.callout, blockquote) .code-frame {
   font-style: normal;
+}
+
+.table-frame {
+  position: relative;
+}
+
+.table-frame > .copy {
+  top: -1.6rem;
+  right: -0.5rem;
+  opacity: 0;
+}
+
+.table-frame:hover > .copy,
+.table-frame > .copy:focus-visible,
+.table-frame > .copy:not([data-state=""]) {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .table-frame > .copy {
+    opacity: 1;
+  }
 }
 
 .table-wrap {
