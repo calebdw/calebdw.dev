@@ -750,17 +750,14 @@ export function initPalette() {
       window.scrollBy(0, (event.key === "j" ? step : -step) * n);
       return;
     }
-    if (ctrl && ["d", "u", "f", "b"].includes(event.key)) {
+    if (ctrl && (event.key === "d" || event.key === "u")) {
       event.preventDefault();
       pendingY = false;
       pendingG = false;
       pendingZ = false;
       const n = takeCount() || 1;
       const half = Math.round(window.innerHeight / 2);
-      const page = Math.round(window.innerHeight * 0.9);
-      const dy =
-        event.key === "d" ? half : event.key === "u" ? -half : event.key === "f" ? page : -page;
-      window.scrollBy(0, dy * n);
+      window.scrollBy(0, (event.key === "d" ? half : -half) * n);
       return;
     }
     clearPending();
