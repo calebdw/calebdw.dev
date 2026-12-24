@@ -103,6 +103,29 @@ function initToc() {
   });
   const headings = [...document.querySelectorAll<HTMLElement>(".post-body :is(h2, h3)[id]")];
   let current: HTMLAnchorElement | undefined;
+  let active: Element | null = null;
+  const pinned = new Set<Element>();
+
+  const setOpen = (section: Element, open: boolean) => {
+    section.classList.toggle("is-open", open);
+    section.querySelector(".toc-toggle")?.setAttribute("aria-expanded", String(open));
+  };
+
+  toc.querySelectorAll(".toc-toggle").forEach((button) => {
+    const section = button.closest("li");
+    if (!section) return;
+    button.addEventListener("click", () => {
+      const open = !section.classList.contains("is-open");
+      if (open) pinned.add(section);
+      else pinned.delete(section);
+      setOpen(section, open);
+    });
+  });
+
+  const fit = () => {
+    toc.classList.add("is-full");
+    if (toc.scrollHeight > toc.clientHeight) toc.classList.remove("is-full");
+  };
 
   const sync = () => {
     const line = window.innerHeight * 0.25;
@@ -110,12 +133,15 @@ function initToc() {
     const next = heading ? links.get(heading.id) : undefined;
     if (next === current) return;
     current?.removeAttribute("aria-current");
-    toc.querySelector("li.is-open")?.classList.remove("is-open");
     current = next;
+    const section = current?.closest(".toc-list > li") ?? null;
+    if (section !== active) {
+      if (active && !pinned.has(active)) setOpen(active, false);
+      if (section) setOpen(section, true);
+      active = section;
+    }
     if (!current) return;
     current.setAttribute("aria-current", "true");
-    const section = current.closest(".toc-list > li");
-    section?.classList.add("is-open");
     const top = current.offsetTop;
     if (top < toc.scrollTop + 40 || top > toc.scrollTop + toc.clientHeight - 80) {
       toc.scrollTop = top - toc.clientHeight / 2;
@@ -131,9 +157,14 @@ function initToc() {
       sync();
     });
   };
+  fit();
   sync();
+  void document.fonts.ready.then(fit);
   window.addEventListener("scroll", queue, { passive: true });
-  window.addEventListener("resize", queue);
+  window.addEventListener("resize", () => {
+    fit();
+    queue();
+  });
 }
 
 export function initPost() {

@@ -1618,6 +1618,10 @@ a.card:hover {
   padding-left: 0.9rem;
 }
 
+.toc-toggle {
+  display: none;
+}
+
 .post-toc {
   display: none;
 }
@@ -1680,12 +1684,50 @@ a.card:hover {
     color: var(--fg-dim);
   }
 
-  .post-toc li:not(.is-open) > ol {
+  .post-toc:not(.is-full) li:not(.is-open) > ol {
     display: none;
   }
 
-  .post-toc a[aria-current] {
+  .post-toc a[aria-current],
+  .post-toc:not(.is-full) li:not(.is-open):has(> ol a[aria-current]) > .toc-row a {
     color: var(--blue);
+  }
+
+  .toc-row {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .post-toc:not(.is-full) .toc-toggle {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--comment);
+    cursor: pointer;
+  }
+
+  .toc-toggle:hover {
+    color: var(--fg);
+  }
+
+  .toc-toggle svg {
+    width: 0.95rem;
+    height: 0.95rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.15s;
+  }
+
+  .toc-toggle[aria-expanded="true"] svg {
+    transform: rotate(90deg);
   }
 }
 
