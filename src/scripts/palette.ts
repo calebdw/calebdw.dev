@@ -511,6 +511,7 @@ export function initPalette() {
   const openHelp = () => {
     close();
     hide(health);
+    help?.classList.remove("is-full");
     hide(help, false);
   };
 
@@ -894,6 +895,9 @@ export function initPalette() {
 
   document.querySelectorAll("[data-close-overlay]").forEach((el) => {
     el.addEventListener("click", closeAll);
+  });
+  help?.querySelector("[data-help-more]")?.addEventListener("click", () => {
+    help.classList.add("is-full");
   });
   document.querySelectorAll("[data-open-cmd]").forEach((el) => {
     el.addEventListener("click", () => open("cmd"));

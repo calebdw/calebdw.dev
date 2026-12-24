@@ -76,19 +76,19 @@ const buffers = nav.map((item) => ({
           <dd>search this site</dd>
           <dt>:e {"{file}"}</dt>
           <dd>edit buffer</dd>
-          <dt>gx  :gx</dt>
+          <dt><span class="needs-keys">gx  </span>:gx</dt>
           <dd>open links</dd>
-          <dt>Tab  ctrl-j</dt>
-          <dd>next match</dd>
-          <dt>S-Tab  ctrl-k</dt>
-          <dd>prev match</dd>
-          <dt>Enter  ctrl-y</dt>
-          <dd>accept</dd>
-          <dt>ctrl-w  ctrl-bs</dt>
-          <dd>delete word</dd>
+          <dt class="needs-keys">Tab  ctrl-j</dt>
+          <dd class="needs-keys">next match</dd>
+          <dt class="needs-keys">S-Tab  ctrl-k</dt>
+          <dd class="needs-keys">prev match</dd>
+          <dt class="needs-keys">Enter  ctrl-y</dt>
+          <dd class="needs-keys">accept</dd>
+          <dt class="needs-keys">ctrl-w  ctrl-bs</dt>
+          <dd class="needs-keys">delete word</dd>
         </dl>
-        <p class="help-sec">Motion</p>
-        <dl class="help-map">
+        <p class="help-sec needs-keys">Motion</p>
+        <dl class="help-map needs-keys">
           <dt>j  k</dt>
           <dd>line down / up</dd>
           <dt>H  M  L</dt>
@@ -110,19 +110,19 @@ const buffers = nav.map((item) => ({
           <dd>write</dd>
           <dt>:wq</dt>
           <dd>write and quit</dd>
-          <dt>ZZ  ZQ</dt>
-          <dd>write-quit / quit</dd>
+          <dt class="needs-keys">ZZ  ZQ</dt>
+          <dd class="needs-keys">write-quit / quit</dd>
           <dt>:q</dt>
           <dd>quit</dd>
         </dl>
         <p class="help-sec">Yank</p>
         <dl class="help-map">
-          <dt>y</dt>
-          <dd>yank selection</dd>
-          <dt>:y  yy</dt>
+          <dt class="needs-keys">y</dt>
+          <dd class="needs-keys">yank selection</dd>
+          <dt>:y<span class="needs-keys">  yy</span></dt>
           <dd>yank url</dd>
-          <dt>ctrl-g</dt>
-          <dd>file info</dd>
+          <dt class="needs-keys">ctrl-g</dt>
+          <dd class="needs-keys">file info</dd>
         </dl>
         <p class="help-sec">Help</p>
         <dl class="help-map">
@@ -130,12 +130,16 @@ const buffers = nav.map((item) => ({
           <dd>help</dd>
           <dt>:checkhealth</dt>
           <dd>health</dd>
-          <dt>g?  :g?</dt>
+          <dt><span class="needs-keys">g?  </span>:g?</dt>
           <dd>rot13</dd>
-          <dt>Esc</dt>
-          <dd>close</dd>
+          <dt class="needs-keys">Esc</dt>
+          <dd class="needs-keys">close</dd>
         </dl>
       </div>
+    </div>
+    <div class="help-more">
+      <p>The rest needs a real keyboard. Open this site on a desktop and start pressing keys.</p>
+      <button type="button" data-help-more>-- More --</button>
     </div>
     <p class="help-modeline">vim:tw=78:ts=8:noet:ft=help:norl:</p>
   </div>
