@@ -45,21 +45,27 @@ const buffers = nav.map((item) => ({
 >
   <div class="palette-panel">
     <label id="palette-label" class="visually-hidden" for="palette-input">command</label>
-    <input
-      id="palette-input"
-      class="palette-input"
-      type="text"
-      autocomplete="off"
-      spellcheck="false"
-      placeholder=": command"
-    />
+    <div class="palette-head">
+      <input
+        id="palette-input"
+        class="palette-input"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder=": command"
+      />
+      <button type="button" class="overlay-close" data-close-overlay aria-label="close">&times;</button>
+    </div>
     <ul class="palette-list" id="palette-list" role="listbox"></ul>
   </div>
 </div>
 
 <div class="help" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="help-title">
   <div class="help-panel">
-    <p class="kicker" id="help-title">:help</p>
+    <div class="help-head">
+      <p class="kicker" id="help-title">:help</p>
+      <button type="button" class="overlay-close" data-close-overlay aria-label="close">&times;</button>
+    </div>
     <div class="help-cols">
       <div>
         <p class="help-sec">Command</p>
@@ -137,7 +143,10 @@ const buffers = nav.map((item) => ({
 
 <div class="help" id="health" hidden role="dialog" aria-modal="true" aria-labelledby="health-title">
   <div class="help-panel health-panel">
-    <p class="kicker" id="health-title">:checkhealth</p>
+    <div class="help-head">
+      <p class="kicker" id="health-title">:checkhealth</p>
+      <button type="button" class="overlay-close" data-close-overlay aria-label="close">&times;</button>
+    </div>
     <p class="health-name">calebdw.dev</p>
     <div class="health-log">
       <section>

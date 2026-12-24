@@ -52,6 +52,7 @@ export function initPalette() {
   let shown: Entry[] = [];
   let terms: string[] = [];
   let searching = false;
+  let ownsHistory = false;
   let content: Entry[] = [];
   let loading: Promise<void> | undefined;
   let pendingY = false;
@@ -339,14 +340,27 @@ export function initPalette() {
     return false;
   };
 
+  const visit = (href: string) => {
+    if (ownsHistory) {
+      ownsHistory = false;
+      window.location.replace(href);
+    } else {
+      window.location.assign(href);
+    }
+  };
+
   const quit = () => {
     close();
     const from = sessionStorage.getItem(entryKey);
     if (from) {
-      window.location.assign(from);
+      visit(from);
       return;
     }
-    if (window.history.length > 1) window.history.back();
+    const steps = ownsHistory ? 2 : 1;
+    if (window.history.length > steps) {
+      ownsHistory = false;
+      window.history.go(-steps);
+    }
   };
 
   const yankText = async (text: string, msg: string) => {
@@ -481,6 +495,19 @@ export function initPalette() {
     hide(health);
   };
 
+  const closeAll = () => {
+    if (!root.hidden) close();
+    closeOverlays();
+  };
+
+  const syncHistory = () => {
+    const active = !root.hidden || isOpen(help) || isOpen(health);
+    if (active === ownsHistory) return;
+    ownsHistory = active;
+    if (active) window.history.pushState(null, "");
+    else window.history.back();
+  };
+
   const openHelp = () => {
     close();
     hide(health);
@@ -595,11 +622,14 @@ export function initPalette() {
       const el = document.getElementById(decodeURIComponent(next.hash.slice(1)));
       if (el) {
         el.scrollIntoView({ block: "start" });
-        history.pushState(null, "", `${next.pathname}${next.hash}`);
+        const url = `${next.pathname}${next.hash}`;
+        if (ownsHistory) window.history.replaceState(null, "", url);
+        else window.history.pushState(null, "", url);
+        ownsHistory = false;
         return;
       }
     }
-    window.location.assign(entry.href);
+    visit(entry.href);
   };
 
   const typingIn = (target: EventTarget | null) =>
@@ -852,6 +882,19 @@ export function initPalette() {
 
   document.addEventListener("selectionchange", syncVisual);
 
+  const overlays = new MutationObserver(syncHistory);
+  for (const el of [root, help, health]) {
+    if (el) overlays.observe(el, { attributeFilter: ["hidden"] });
+  }
+  window.addEventListener("popstate", () => {
+    if (!ownsHistory) return;
+    ownsHistory = false;
+    closeAll();
+  });
+
+  document.querySelectorAll("[data-close-overlay]").forEach((el) => {
+    el.addEventListener("click", closeAll);
+  });
   document.querySelectorAll("[data-open-cmd]").forEach((el) => {
     el.addEventListener("click", () => open("cmd"));
   });
