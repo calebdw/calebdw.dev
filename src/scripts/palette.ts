@@ -641,6 +641,21 @@ export function initPalette() {
       target.tagName === "SELECT");
 
   const onOverlay = (event: KeyboardEvent) => {
+    if (event.key === "Shift") return;
+    const afterG = pendingG;
+    clearPending();
+    if (!typingIn(event.target) && !event.ctrlKey && !event.metaKey) {
+      if (event.key === "g") {
+        event.preventDefault();
+        arm("g");
+        return;
+      }
+      if (event.key === "?" && afterG) {
+        event.preventDefault();
+        rot13Page();
+        return;
+      }
+    }
     if (event.key === "Escape" || (!typingIn(event.target) && (event.key === "q" || event.key === "?"))) {
       event.preventDefault();
       closeOverlays();
