@@ -467,6 +467,7 @@ export const articles = [
 export const commands = [
   { id: "h", label: ":h", hint: "help", href: "#help" },
   { id: "e", label: ":e", hint: "edit", href: "#edit" },
+  { id: "grep", label: ":grep", hint: "search this site", href: "#grep" },
   { id: "gx", label: ":gx", hint: "open links", href: "#gx" },
   { id: "q", label: ":q", hint: "quit", href: "#quit" },
   { id: "w", label: ":w", hint: "write", href: "#write" },

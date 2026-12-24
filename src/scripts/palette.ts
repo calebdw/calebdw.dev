@@ -51,6 +51,7 @@ export function initPalette() {
   let mode: "cmd" | "search" = "cmd";
   let shown: Entry[] = [];
   let terms: string[] = [];
+  let searching = false;
   let content: Entry[] = [];
   let loading: Promise<void> | undefined;
   let pendingY = false;
@@ -221,7 +222,7 @@ export function initPalette() {
       const hint = document.createElement("span");
       hint.textContent = entry.hint;
       btn.append(entry.label, hint);
-      const excerpt = mode === "search" ? snippet(entry) : null;
+      const excerpt = searching ? snippet(entry) : null;
       if (excerpt) btn.append(excerpt);
       btn.addEventListener("click", () => go(entry));
       row.append(btn);
@@ -413,12 +414,24 @@ export function initPalette() {
     return out;
   };
 
+  const search = (value: string) => {
+    const query = straightQuotes(value);
+    terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+    searching = true;
+    shown = find(query);
+    loadContent();
+  };
+
   const filter = () => {
     const q = input.value.trim();
+    searching = false;
     if (mode === "cmd") {
       const spaced = /\s/.test(input.value);
       const fileArg = cmdArg(q, ["e", "edit"]);
-      if (fileArg !== null && (fileArg.length > 0 || spaced)) {
+      const grepArg = cmdArg(q, ["grep", "vimgrep"]);
+      if (grepArg !== null && (grepArg.length > 0 || spaced)) {
+        search(grepArg);
+      } else if (fileArg !== null && (fileArg.length > 0 || spaced)) {
         shown = rank(buffers, fileArg);
       } else {
         const social = cmdArg(q, ["gx"]);
@@ -428,9 +441,7 @@ export function initPalette() {
             : rank(commands, q.replace(/!$/, ""));
       }
     } else {
-      const query = straightQuotes(q);
-      terms = query.toLowerCase().split(/\s+/).filter(Boolean);
-      shown = find(query);
+      search(q);
     }
     index = 0;
     paint();
@@ -441,7 +452,7 @@ export function initPalette() {
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(res.statusText))))
       .then((entries: Entry[]) => {
         content = entries;
-        if (!root.hidden && mode === "search" && input.value.trim()) filter();
+        if (!root.hidden && searching) filter();
       })
       .catch(() => {
         loading = undefined;
@@ -525,7 +536,6 @@ export function initPalette() {
     input.value = "";
     filter();
     input.focus();
-    if (next === "search") loadContent();
   };
 
   const nextTab = (dir: number) => {
@@ -544,6 +554,10 @@ export function initPalette() {
     const actions: Record<string, () => void> = {
       e: () => {
         input.value = ":e ";
+        filter();
+      },
+      grep: () => {
+        input.value = ":grep ";
         filter();
       },
       gx: () => {
@@ -596,7 +610,7 @@ export function initPalette() {
       target.tagName === "SELECT");
 
   const onOverlay = (event: KeyboardEvent) => {
-    if (event.key === "Escape" || (!typingIn(event.target) && event.key === "q")) {
+    if (event.key === "Escape" || (!typingIn(event.target) && (event.key === "q" || event.key === "?"))) {
       event.preventDefault();
       closeOverlays();
     } else if (!typingIn(event.target) && event.key === ":") {
@@ -714,6 +728,12 @@ export function initPalette() {
       rot13Page();
       return;
     }
+    if (event.key === "?") {
+      event.preventDefault();
+      clearPending();
+      openHelp();
+      return;
+    }
     if (event.key === "x" && pendingG) {
       event.preventDefault();
       pendingG = false;
@@ -799,6 +819,10 @@ export function initPalette() {
       event.preventDefault();
       event.stopImmediatePropagation();
       if (mode === "cmd" && !shown[index]) {
+        if (searching) {
+          flashMid(`E480: No match: ${terms.join(" ")}`, true);
+          return;
+        }
         const typed =
           input.value.trim().replace(/^:/, "").replace(/!$/, "").split(/\s/)[0] ?? "";
         if (typed) {
@@ -833,6 +857,9 @@ export function initPalette() {
   });
   document.querySelectorAll("[data-open-search]").forEach((el) => {
     el.addEventListener("click", () => open("search"));
+  });
+  document.querySelectorAll("[data-open-help]").forEach((el) => {
+    el.addEventListener("click", openHelp);
   });
   input.addEventListener("input", filter);
   root.addEventListener("click", (event) => {
