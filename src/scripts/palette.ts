@@ -656,7 +656,7 @@ export function initPalette() {
         return;
       }
     }
-    if (event.key === "Escape" || (!typingIn(event.target) && (event.key === "q" || event.key === "?"))) {
+    if (event.key === "Escape" || (!typingIn(event.target) && event.key === "q")) {
       event.preventDefault();
       closeOverlays();
     } else if (!typingIn(event.target) && event.key === ":") {
