@@ -70,7 +70,7 @@ export async function renderCard(title: string, detail: string) {
           fontFamily: "Plex",
           fontSize: 28,
         },
-        [el("span", { color: "#7aa2f7" }, "~"), el("span", {}, `/${site.handle}`)],
+        [el("span", { color: "#7aa2f7" }, "~"), el("span", {}, site.handle)],
       ),
       el(
         "div",
