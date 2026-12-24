@@ -2,10 +2,10 @@
 import { getCollection } from "astro:content";
 import { commands, nav, searchIndex } from "@/data/site";
 import { tags, tagText } from "@/data/tags";
-import { listPosts } from "@/posts";
+import { isVisible, listPosts } from "@/posts";
 import { plainText } from "@/text";
 
-const posts = (await getCollection("writing")).filter((post) => post.data.published);
+const posts = await getCollection("writing", isVisible);
 const used = new Set((await listPosts()).filter((post) => !post.draft).flatMap((post) => post.tags));
 const hits = [
   ...searchIndex(),

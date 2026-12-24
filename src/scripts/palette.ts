@@ -1,4 +1,5 @@
 import { copyText } from "@/scripts/clipboard";
+import { straightQuotes } from "@/text";
 
 type Entry = {
   id: string;
@@ -6,9 +7,13 @@ type Entry = {
   hint: string;
   href: string;
   hay?: string;
+  page?: boolean;
 };
 
 const LEADER_MS = 700;
+const MAX_RESULTS = 50;
+const SNIPPET_BEFORE = 32;
+const SNIPPET_LENGTH = 140;
 
 const readList = (id: string) =>
   JSON.parse(document.getElementById(id)?.textContent ?? "[]") as Entry[];
@@ -45,6 +50,9 @@ export function initPalette() {
   let index = 0;
   let mode: "cmd" | "search" = "cmd";
   let shown: Entry[] = [];
+  let terms: string[] = [];
+  let content: Entry[] = [];
+  let loading: Promise<void> | undefined;
   let pendingY = false;
   let pendingG = false;
   let pendingZ = false;
@@ -131,6 +139,74 @@ export function initPalette() {
       .map((row) => row.entry);
   };
 
+  const find = (query: string) => {
+    if (!query) return hits;
+    const phrase = query.toLowerCase();
+    const seen = new Set<string>();
+    const matches = [...hits, ...content]
+      .map((entry) => {
+        const name = straightQuotes(entry.label).toLowerCase();
+        const hay = (entry.hay ?? "").toLowerCase();
+        const text = `${name} ${straightQuotes(entry.hint).toLowerCase()} ${hay}`;
+        if (!terms.every((term) => text.includes(term))) return null;
+        let score = 0;
+        if (name === phrase) score += 1000;
+        if (name.startsWith(phrase)) score += 400;
+        if (name.includes(phrase)) score += 200;
+        if (hay.includes(phrase)) score += 50;
+        score += terms.filter((term) => name.includes(term)).length * 40;
+        return { entry, score };
+      })
+      .filter((row) => row !== null)
+      .sort((a, b) => b.score - a.score)
+      .map((row) => row.entry)
+      .filter((entry) => !seen.has(entry.href) && seen.add(entry.href));
+    if (matches.length === 0) {
+      return hits
+        .map((entry) => ({ entry, score: fuzzy(query, entry.label) }))
+        .filter((row) => row.score !== null)
+        .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+        .map((row) => row.entry);
+    }
+    const specific = new Set(
+      matches.filter((entry) => !entry.page).map((entry) => pathOf(entry.href.split("#")[0] ?? "")),
+    );
+    return matches
+      .filter((entry) => !entry.page || !specific.has(pathOf(entry.href)))
+      .slice(0, MAX_RESULTS);
+  };
+
+  const snippet = (entry: Entry) => {
+    const text = entry.hay ?? "";
+    const lower = text.toLowerCase();
+    const name = straightQuotes(entry.label).toLowerCase();
+    const missing = terms.filter((term) => !name.includes(term));
+    const spots = (missing.length > 0 ? missing : content.includes(entry) ? terms : [])
+      .map((term) => lower.indexOf(term))
+      .filter((at) => at !== -1);
+    if (spots.length === 0) return null;
+    const at = Math.min(...spots);
+    const from = at <= SNIPPET_BEFORE ? 0 : text.lastIndexOf(" ", at - SNIPPET_BEFORE) + 1;
+    const start = at - from > SNIPPET_BEFORE * 2 ? at : from;
+    const to = Math.min(text.length, start + SNIPPET_LENGTH);
+    const part = text.slice(start, to);
+    const el = document.createElement("small");
+    el.className = "palette-snippet";
+    if (start > 0) el.append("…");
+    const pattern = terms.map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+    part.split(new RegExp(`(${pattern})`, "gi")).forEach((piece, i) => {
+      if (i % 2 === 0) {
+        el.append(piece);
+        return;
+      }
+      const mark = document.createElement("mark");
+      mark.textContent = piece;
+      el.append(mark);
+    });
+    if (to < text.length) el.append("…");
+    return el;
+  };
+
   const paint = () => {
     list.replaceChildren();
     shown.forEach((entry, i) => {
@@ -142,7 +218,11 @@ export function initPalette() {
       btn.setAttribute("aria-selected", i === index ? "true" : "false");
       btn.tabIndex = -1;
       btn.dataset.href = entry.href;
-      btn.innerHTML = `${entry.label}<span>${entry.hint}</span>`;
+      const hint = document.createElement("span");
+      hint.textContent = entry.hint;
+      btn.append(entry.label, hint);
+      const excerpt = mode === "search" ? snippet(entry) : null;
+      if (excerpt) btn.append(excerpt);
       btn.addEventListener("click", () => go(entry));
       row.append(btn);
       list.append(row);
@@ -219,8 +299,7 @@ export function initPalette() {
     syncVisual();
   };
 
-  const flashMid = (msg: string, err = false) => {
-    close();
+  const notify = (msg: string, err = false) => {
     if (!(toasts instanceof HTMLElement)) return;
     const item = document.createElement("div");
     item.className = err ? "notify-item is-err" : "notify-item";
@@ -234,6 +313,11 @@ export function initPalette() {
     item.append(title, body);
     toasts.prepend(item);
     window.setTimeout(() => item.remove(), 2800);
+  };
+
+  const flashMid = (msg: string, err = false) => {
+    close();
+    notify(msg, err);
   };
 
   const fileInfo = () => {
@@ -344,10 +428,25 @@ export function initPalette() {
             : rank(commands, q.replace(/!$/, ""));
       }
     } else {
-      shown = rank(hits, q);
+      const query = straightQuotes(q);
+      terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+      shown = find(query);
     }
     index = 0;
     paint();
+  };
+
+  const loadContent = () => {
+    loading ??= fetch("/search.json")
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(res.statusText))))
+      .then((entries: Entry[]) => {
+        content = entries;
+        if (!root.hidden && mode === "search" && input.value.trim()) filter();
+      })
+      .catch(() => {
+        loading = undefined;
+        notify("Couldn't load page contents, searching titles only", true);
+      });
   };
 
   const killWord = () => {
@@ -426,6 +525,7 @@ export function initPalette() {
     input.value = "";
     filter();
     input.focus();
+    if (next === "search") loadContent();
   };
 
   const nextTab = (dir: number) => {

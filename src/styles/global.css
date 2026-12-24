@@ -1843,9 +1843,9 @@ a.card:hover {
 }
 
 .palette-item {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(45%);
+  gap: 0.2rem 1rem;
   width: 100%;
   border: 0;
   background: transparent;
@@ -1864,7 +1864,23 @@ a.card:hover {
 }
 
 .palette-item span {
+  overflow: hidden;
   color: var(--comment);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-snippet {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+  color: var(--comment);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.palette-snippet mark {
+  background: transparent;
+  color: var(--orange);
 }
 
 .help {
