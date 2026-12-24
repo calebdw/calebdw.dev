@@ -3,6 +3,10 @@ import Portrait from "@/components/Portrait.astro";
 import Socials from "@/components/Socials.astro";
 import Base from "@/layouts/Base.astro";
 import { packages, site } from "@/data/site";
+
+const LinkPreview = import.meta.env.DEV
+  ? (await import("@/components/LinkPreview.astro")).default
+  : null;
 ---
 
 <Base file="init.lua">
@@ -47,4 +51,5 @@ import { packages, site } from "@/data/site";
       ))
     }
   </div>
+  {LinkPreview ? <LinkPreview /> : null}
 </Base>

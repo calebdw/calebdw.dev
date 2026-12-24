@@ -22,9 +22,9 @@ Callouts use GitHub's syntax, with an optional title:
 
 A blockquote without a marker is a plain quote. End it with `> — Name` to credit someone.
 
-Each post gets its own link card image, built from its title by `src/og.ts`.
+Each post gets its own link card image, built from its title by `src/og.ts`. Every other page shares `/og.png`, built the same way from `name` and `tagline` in `src/data/site.ts`.
 
-In dev, every post ends with a preview of its link card on X, LinkedIn, Discord and Slack.
+In dev, the home page and every post end with a preview of its link card on X, LinkedIn, Discord and Slack.
 
 To title a table, put `Table: Your title` on its own line above it, with a blank line between.
 

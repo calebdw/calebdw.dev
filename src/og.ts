@@ -44,7 +44,7 @@ const titleSize = (title: string) => {
   return 52;
 };
 
-export async function renderCard(title: string, detail: string) {
+export async function renderCard(title: string, ...details: string[]) {
   assets ??= loadAssets();
   const { fonts, portrait } = await assets;
 
@@ -93,10 +93,17 @@ export async function renderCard(title: string, detail: string) {
               },
               title,
             ),
-            el(
-              "div",
-              { marginTop: 30, fontFamily: "Plex", fontSize: 28, color: "#a9b1d6" },
-              detail,
+            ...details.map((detail, i) =>
+              el(
+                "div",
+                {
+                  marginTop: i === 0 ? 30 : 12,
+                  fontFamily: "Plex",
+                  fontSize: 28,
+                  color: i === 0 ? "#a9b1d6" : "#737aa2",
+                },
+                detail,
+              ),
             ),
           ]),
           el(
