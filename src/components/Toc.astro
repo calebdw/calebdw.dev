@@ -22,12 +22,12 @@ for (const heading of headings) {
     sections.map((section) => (
       <li>
         <div class="toc-row">
-          <a href={`#${section.slug}`}>{section.text}</a>
           {section.children.length > 0 ? (
             <button type="button" class="toc-toggle" aria-expanded="false" aria-label={`Subsections of ${section.text}`}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
             </button>
           ) : null}
+          <a href={`#${section.slug}`}>{section.text}</a>
         </div>
         {section.children.length > 0 ? (
           <ol>

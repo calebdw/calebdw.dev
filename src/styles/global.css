@@ -1670,8 +1670,10 @@ a.card:hover {
     align-self: start;
     position: sticky;
     top: calc(var(--chrome) + 2.5rem);
-    width: 100%;
-    max-width: 17rem;
+    width: calc(100% + 1.5rem);
+    max-width: 18.5rem;
+    margin-left: -1.5rem;
+    padding-left: 1.5rem;
     max-height: calc(100dvh - var(--chrome) - var(--status) - 4rem);
     overflow-y: auto;
     scrollbar-width: none;
@@ -1702,8 +1704,9 @@ a.card:hover {
     display: grid;
     flex: 0 0 auto;
     place-items: center;
-    width: 1.7rem;
+    width: 1.5rem;
     height: 1.7rem;
+    margin-left: -1.5rem;
     padding: 0;
     border: 0;
     background: none;
