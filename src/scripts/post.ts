@@ -25,6 +25,7 @@ function inlineMarkdown(node: Node): string {
     case "KBD":
       return `<kbd>${inner}</kbd>`;
     case "A":
+      if (node.matches("[data-footnote-ref], [data-footnote-backref]")) return inner;
       return `[${inner}](${(node as HTMLAnchorElement).href})`;
     case "BR":
       return "<br>";
@@ -89,7 +90,10 @@ function initCopy() {
     const title = frame.parentElement?.querySelector(":scope > figcaption");
     addCopy(frame, "Copy table as Markdown", () => {
       const heading = title ? `**${title.textContent?.trim()}**\n\n` : "";
-      return heading + tableMarkdown(table);
+      const notes = [...(frame.parentElement?.querySelectorAll(".table-note") ?? [])].map(
+        (note) => `\n\n${inlineMarkdown(note).trim()}`,
+      );
+      return heading + tableMarkdown(table) + notes.join("");
     });
   });
 }

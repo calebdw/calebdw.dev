@@ -1,8 +1,10 @@
 import type { SatteriProcessorOptions } from "@astrojs/markdown-satteri";
+import type { HastNode } from "satteri";
 
 export const LONG_CODE = 25;
 
 type HastPlugins = NonNullable<SatteriProcessorOptions["hastPlugins"]>;
+type Element = Extract<HastNode, { type: "element" }>;
 
 const callouts: Record<string, { label: string; icon: string }> = {
   note: {
@@ -30,7 +32,154 @@ const callouts: Record<string, { label: string; icon: string }> = {
 const tableTitle = /^\s*Table:\s+/;
 const calloutMarker = /^\s*\[!(\w+)\][^\S\n]*/;
 
+const noteSymbols = ["*", "†", "‡", "§", "‖", "¶"];
+
+const noteSymbol = (index: number) =>
+  (noteSymbols[index % noteSymbols.length] ?? "*").repeat(
+    Math.floor(index / noteSymbols.length) + 1,
+  );
+
+const element = (
+  tagName: string,
+  properties: Element["properties"],
+  children: Element["children"],
+): Element => ({ type: "element", tagName, properties, children });
+
+const text = (value: string) => ({ type: "text" as const, value });
+
+const hasClass = (node: Readonly<HastNode>, name: string): node is Element =>
+  node.type === "element" &&
+  Array.isArray(node.properties.className) &&
+  node.properties.className.includes(name);
+
+type NoteRef = { sup: Element; id: string; key: string };
+
+function noteRef(node: Element): NoteRef | undefined {
+  const link = node.tagName === "sup" ? node.children[0] : undefined;
+  if (link?.type !== "element" || link.properties.dataFootnoteRef === undefined) return;
+  return { sup: node, id: String(link.properties.id), key: String(link.properties.href).slice(1) };
+}
+
+function withoutBackrefs(nodes: Element["children"]): Element["children"] {
+  return nodes
+    .filter((node) => node.type !== "element" || node.properties.dataFootnoteBackref === undefined)
+    .map((node) =>
+      node.type === "element" && node.tagName === "p"
+        ? { ...node, children: withoutBackrefs(node.children) }
+        : node,
+    );
+}
+
+const groupByKey = (refs: NoteRef[]) => [...Map.groupBy(refs, (ref) => ref.key)];
+
 export const postPlugins: HastPlugins = [
+  {
+    name: "table-footnotes",
+    before(root, ctx) {
+      const tables: { table: Element; refs: NoteRef[] }[] = [];
+      const inText: NoteRef[] = [];
+      let section: Element | undefined;
+      const walk = (nodes: readonly HastNode[], refs: NoteRef[]) => {
+        for (const node of nodes) {
+          if (node.type !== "element") continue;
+          if (node.properties.dataFootnotes !== undefined) {
+            section = node;
+            continue;
+          }
+          const ref = noteRef(node);
+          if (ref) refs.push(ref);
+          else if (node.tagName === "table") {
+            const table = { table: node, refs: [] };
+            tables.push(table);
+            walk(node.children, table.refs);
+          } else walk(node.children, refs);
+        }
+      };
+      walk(root.children, inText);
+      const list = section?.children.find(
+        (child): child is Element => child.type === "element" && child.tagName === "ol",
+      );
+      const noted = tables.filter(({ refs }) => refs.length > 0);
+      if (!section || !list || noted.length === 0) return;
+
+      const items = new Map<string, Element>();
+      for (const item of list.children) {
+        if (item.type === "element") items.set(String(item.properties.id), item);
+      }
+
+      noted.forEach(({ table, refs }, tableIndex) => {
+        const notes = groupByKey(refs).map(([key, uses], index) => {
+          const symbol = noteSymbol(index);
+          const id = `${key}-table-${tableIndex + 1}`;
+          for (const use of uses) {
+            const link = element(
+              "a",
+              { href: `#${id}`, id: use.id, dataFootnoteRef: true, ariaDescribedBy: [id] },
+              [text(symbol)],
+            );
+            ctx.replaceNode(use.sup, element("sup", {}, [link]));
+          }
+          const back = element(
+            "a",
+            {
+              href: `#${uses[0]?.id}`,
+              dataFootnoteBackref: true,
+              ariaLabel: `Back to reference ${symbol}`,
+            },
+            [text(symbol)],
+          );
+          const body = withoutBackrefs(items.get(key)?.children ?? []);
+          const lead = body.findIndex((child) => child.type === "element" && child.tagName === "p");
+          return element(
+            "div",
+            { className: ["table-note"], id },
+            body.map((child, at) =>
+              at === lead && child.type === "element"
+                ? { ...child, children: [back, text(" "), ...child.children] }
+                : child,
+            ),
+          );
+        });
+        ctx.insertAfter(table, element("div", { className: ["table-notes"] }, notes));
+      });
+
+      const numbered = groupByKey(inText).flatMap(([key, uses], index) => {
+        const item = items.get(key);
+        if (!item) return [];
+        const number = String(index + 1);
+        const backs = uses.flatMap((use, at) => {
+          const link = use.sup.children[0];
+          if (link?.type === "element") {
+            ctx.replaceNode(
+              use.sup,
+              element("sup", {}, [{ ...link, children: [text(number)] }]),
+            );
+          }
+          return [
+            text(" "),
+            element(
+              "a",
+              {
+                href: `#${use.id}`,
+                dataFootnoteBackref: true,
+                ariaLabel: `Back to reference ${number}${at > 0 ? `-${at + 1}` : ""}`,
+              },
+              [text("↩"), ...(at > 0 ? [element("sup", {}, [text(String(at + 1))])] : [])],
+            ),
+          ];
+        });
+        const body = withoutBackrefs(item.children);
+        const last = body.findLastIndex((child) => child.type === "element");
+        const tail = body[last];
+        if (tail?.type === "element" && tail.tagName === "p") {
+          body[last] = { ...tail, children: [...tail.children, ...backs] };
+        } else body.push(element("p", {}, backs));
+        return [{ ...item, children: body }];
+      });
+      if (numbered.length === 0) ctx.removeNode(section);
+      else ctx.setField(list, "children", numbered);
+    },
+  },
   {
     name: "callouts",
     element: {
@@ -162,10 +311,11 @@ export const postPlugins: HastPlugins = [
     element: {
       filter: ["table"],
       visit(node, ctx) {
-        const siblings = ctx.parent(node).children.slice(0, ctx.indexOf(node));
-        const above = siblings.findLast(
-          (child) => child.type !== "text" || child.value.trim() !== "",
-        );
+        const siblings = ctx.parent(node).children;
+        const index = ctx.indexOf(node) ?? 0;
+        const visible = (child: (typeof siblings)[number]) =>
+          child.type !== "text" || child.value.trim() !== "";
+        const above = siblings.slice(0, index).findLast(visible);
         const lead =
           above?.type === "element" && above.tagName === "p" ? above.children[0] : undefined;
         const title =
@@ -183,26 +333,34 @@ export const postPlugins: HastPlugins = [
           },
           children: [],
         };
-        if (!title || lead?.type !== "text") {
+        const below = siblings.slice(index + 1).find(visible);
+        const notes = below && hasClass(below, "table-notes") ? below : undefined;
+        if (!title && !notes) {
           ctx.wrapNode(node, wrap);
           return;
         }
-        ctx.replaceNode(title, []);
+        if (title) ctx.replaceNode(title, []);
+        if (notes) ctx.replaceNode(notes, []);
         ctx.replaceNode(node, {
           type: "element",
           tagName: "figure",
           properties: { className: ["table-figure"] },
           children: [
-            {
-              type: "element",
-              tagName: "figcaption",
-              properties: {},
-              children: [
-                { type: "text", value: lead.value.replace(tableTitle, "") },
-                ...title.children.slice(1),
-              ],
-            },
+            ...(title && lead?.type === "text"
+              ? [
+                  {
+                    type: "element" as const,
+                    tagName: "figcaption",
+                    properties: {},
+                    children: [
+                      { type: "text" as const, value: lead.value.replace(tableTitle, "") },
+                      ...title.children.slice(1),
+                    ],
+                  },
+                ]
+              : []),
             { ...wrap, children: [node] },
+            ...(notes ? [notes] : []),
           ],
         });
       },

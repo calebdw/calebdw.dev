@@ -26,7 +26,7 @@ Each post gets its own link card image, built from its title by `src/og.ts`. Eve
 
 In dev, the home page and every post end with a preview of its link card on X, LinkedIn, Discord and Slack.
 
-To title a table, put `Table: Your title` on its own line above it, with a blank line between.
+To title a table, put `Table: Your title` on its own line above it, with a blank line between. A normal footnote (`[^name]`) in a table goes right under that table, with a symbol instead of a number.
 
 A post with a `published` date is live. Left empty (`published:`) it is a draft, which only appears in dev, listed first.
 

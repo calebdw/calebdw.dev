@@ -128,6 +128,20 @@ Table: Page load times, before and after
 | Orders | 205.8 ms | **208.2 ms** | +1% |
 | `customers.show` | 232.9 ms | **244.2 ms** | +5% |
 
+A footnote inside a table goes right under that table and gets a symbol instead of a number. The symbols start over with each table:
+
+Table: Test times, with a couple of footnotes
+
+| Round | Time | What changed |
+|---|---:|---|
+| Before | 24:28[^old-code] | Nothing yet |
+| One | ~13:30[^estimate] | Factories |
+| Two | 9:25 | Connections |
+
+[^old-code]: Measured on the old code.
+
+[^estimate]: An estimate, with `code` and a [link](https://github.com/calebdw).
+
 A table too wide to fit, which scrolls inside its own area:
 
 Table: Sample data for each round, with `xdebug` off

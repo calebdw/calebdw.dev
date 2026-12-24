@@ -1521,6 +1521,29 @@ a.card:hover {
   margin-block: 0;
 }
 
+.post-body .table-notes {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.6rem;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.post-body .table-note p {
+  margin: 0;
+}
+
+.post-body td:has(sup) {
+  position: relative;
+}
+
+.post-body td:not(:last-child) sup {
+  position: absolute;
+  line-height: inherit;
+}
+
 .table-frame {
   position: relative;
 }
