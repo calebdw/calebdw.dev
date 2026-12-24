@@ -1,4 +1,5 @@
 ---
+import { LONG_CODE } from "@/markdown";
 import { splitCode } from "@/text";
 
 interface Props {
@@ -8,4 +9,4 @@ interface Props {
 const { text } = Astro.props;
 ---
 
-{splitCode(text).map((part) => (part.code ? <code>{part.text}</code> : part.text))}
+{splitCode(text).map((part) => (part.code ? <code class:list={{ "code-long": part.text.length > LONG_CODE }}>{part.text}</code> : part.text))}

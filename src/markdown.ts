@@ -1,5 +1,7 @@
 import type { SatteriProcessorOptions } from "@astrojs/markdown-satteri";
 
+export const LONG_CODE = 25;
+
 type HastPlugins = NonNullable<SatteriProcessorOptions["hastPlugins"]>;
 
 const callouts: Record<string, { label: string; icon: string }> = {
@@ -203,6 +205,18 @@ export const postPlugins: HastPlugins = [
             { ...wrap, children: [node] },
           ],
         });
+      },
+    },
+  },
+  {
+    name: "long-inline-code",
+    element: {
+      filter: ["code"],
+      visit(node, ctx) {
+        const parent = ctx.parent(node);
+        if (parent.type === "element" && parent.tagName === "pre") return;
+        if (ctx.textContent(node).length <= LONG_CODE) return;
+        ctx.setProperty(node, "className", ["code-long"]);
       },
     },
   },

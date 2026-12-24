@@ -1258,8 +1258,15 @@ a.card:hover {
   border-radius: 0.35rem;
   background: color-mix(in srgb, var(--cyan) 9%, transparent);
   color: var(--cyan);
+  white-space: nowrap;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+}
+
+.post-body :not(pre) > code.code-long,
+.post-dek code.code-long,
+.posts p code.code-long {
+  white-space: normal;
 }
 
 .post-body kbd {
