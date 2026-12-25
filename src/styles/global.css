@@ -1615,6 +1615,10 @@ a.card:hover {
 }
 
 .post-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   margin-top: 4rem;
   padding-top: 1.4rem;
   border-top: 1px solid var(--border);
@@ -1622,6 +1626,44 @@ a.card:hover {
 
 .post-foot a {
   text-decoration: none;
+}
+
+.share {
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font: inherit;
+  cursor: pointer;
+}
+
+.share-keys {
+  color: var(--fg-dim);
+}
+
+.share:hover .share-keys {
+  color: var(--fg);
+}
+
+.share kbd {
+  margin-right: 0.3rem;
+  color: var(--yellow);
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+.share-touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .share-touch {
+    display: inline;
+  }
+
+  .share-keys {
+    display: none;
+  }
 }
 
 .toc-list,

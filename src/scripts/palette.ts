@@ -374,6 +374,22 @@ export function initPalette() {
 
   const yank = () => yankText(window.location.href, `"${file}" yanked`);
 
+  const share = async () => {
+    const url = `${window.location.origin}${window.location.pathname}`;
+    const touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+    if (!touch || !navigator.share) {
+      await yankText(url, `"${file}" yanked`);
+      return;
+    }
+    close();
+    try {
+      await navigator.share({ title: document.title, url });
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      await yankText(url, `"${file}" yanked`);
+    }
+  };
+
   const yankSelection = async () => {
     const text = selected();
     if (!text) return false;
@@ -913,6 +929,9 @@ export function initPalette() {
   });
   help?.querySelector("[data-help-more]")?.addEventListener("click", () => {
     help.classList.add("is-full");
+  });
+  document.querySelectorAll("[data-share]").forEach((el) => {
+    el.addEventListener("click", () => void share());
   });
   document.querySelectorAll("[data-open-cmd]").forEach((el) => {
     el.addEventListener("click", () => open("cmd"));

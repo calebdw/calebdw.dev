@@ -63,6 +63,10 @@ const hasToc = headings.filter((heading) => heading.depth === 2).length > 2;
     </div>
     <footer class="post-foot">
       <a href="/writing">← All writing</a>
+      <button type="button" class="share" data-share>
+        <span class="share-touch">Share</span>
+        <span class="share-keys"><kbd>yy</kbd> copy link</span>
+      </button>
     </footer>
   </article>
   {LinkPreview ? <LinkPreview /> : null}
