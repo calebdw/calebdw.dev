@@ -1,8 +1,12 @@
 ---
+import InlineCode from "@/components/InlineCode.astro";
 import Portrait from "@/components/Portrait.astro";
 import Socials from "@/components/Socials.astro";
 import Base from "@/layouts/Base.astro";
 import { packages, site } from "@/data/site";
+import { formatDate, listPosts } from "@/posts";
+
+const posts = (await listPosts()).slice(0, 3);
 
 const LinkPreview = import.meta.env.DEV
   ? (await import("@/components/LinkPreview.astro")).default
@@ -51,5 +55,45 @@ const LinkPreview = import.meta.env.DEV
       ))
     }
   </div>
+
+  {
+    posts.length > 0 ? (
+      <>
+        <div class="section-head">
+          <h2>writing</h2>
+          <a href="/writing">:e writing.rss</a>
+        </div>
+        <div class="cards latest">
+          {posts.map((post) => (
+            <a class="card" href={post.href}>
+              <div class="posts-meta">
+                {post.published ? (
+                  <time datetime={post.published.toISOString()}>{formatDate(post.published)}</time>
+                ) : (
+                  <span class="post-draft">draft</span>
+                )}
+                <span>{post.minutes} min read</span>
+                {post.venue ? <span>{post.venue}</span> : null}
+              </div>
+              <h3>
+                {post.title}
+                {post.venue ? (
+                  <>
+                    {"\u00A0"}<span class="ext" role="img" aria-label="external link">↗</span>
+                  </>
+                ) : null}
+              </h3>
+              <p><InlineCode text={post.description} /></p>
+              <ul class="tags">
+                {post.tags.map((tag) => (
+                  <li>#{tag}</li>
+                ))}
+              </ul>
+            </a>
+          ))}
+        </div>
+      </>
+    ) : null
+  }
   {LinkPreview ? <LinkPreview /> : null}
 </Base>

@@ -469,7 +469,7 @@ a:hover {
   display: grid;
   gap: 2rem;
   align-items: start;
-  margin-bottom: 3.5rem;
+  margin-bottom: 1rem;
 }
 
 @media (min-width: 840px) {
@@ -732,6 +732,34 @@ h2 {
   .cards.two {
     grid-template-columns: 1fr 1fr;
   }
+}
+
+.cards.latest {
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+}
+
+.latest .card {
+  align-content: start;
+}
+
+.latest .card h3 {
+  font-family: var(--sans);
+  font-size: 1.08rem;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.latest .card code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+}
+
+.latest .card p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .card {
@@ -1851,7 +1879,8 @@ a.card:hover {
   font-size: 1.2rem;
 }
 
-.posts .ext {
+.posts .ext,
+.latest .ext {
   font-family: var(--mono);
   font-size: 0.8em;
   font-weight: 400;
