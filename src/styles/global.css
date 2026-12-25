@@ -1644,35 +1644,6 @@ a.card:hover {
   cursor: pointer;
 }
 
-.share-keys {
-  color: var(--fg-dim);
-}
-
-.share:hover .share-keys {
-  color: var(--fg);
-}
-
-.share kbd {
-  margin-right: 0.3rem;
-  color: var(--yellow);
-  font-family: var(--mono);
-  font-size: 0.9em;
-}
-
-.share-touch {
-  display: none;
-}
-
-@media (hover: none) and (pointer: coarse) {
-  .share-touch {
-    display: inline;
-  }
-
-  .share-keys {
-    display: none;
-  }
-}
-
 .toc-list,
 .toc-list ol {
   list-style: none;

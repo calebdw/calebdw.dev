@@ -377,16 +377,19 @@ export function initPalette() {
   const share = async () => {
     const url = `${window.location.origin}${window.location.pathname}`;
     const touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
-    if (!touch || !navigator.share) {
-      await yankText(url, `"${file}" yanked`);
-      return;
+    if (touch && navigator.share) {
+      try {
+        await navigator.share({ title: document.title, url });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+      }
     }
-    close();
     try {
-      await navigator.share({ title: document.title, url });
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return;
-      await yankText(url, `"${file}" yanked`);
+      await copyText(url);
+      notify(touch ? "Link copied" : "Link copied. Next time, try yy");
+    } catch {
+      notify("Couldn't copy the link", true);
     }
   };
 
