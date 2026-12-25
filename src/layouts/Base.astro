@@ -73,6 +73,15 @@ const ft = fts[ext] ?? { label: ext || "text", icon: "\uF15B" };
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:title" content={cardTitle} />
     <meta name="twitter:description" content={description} />
+    {import.meta.env.DEV ? (
+      <style is:inline>
+        @media (hover: none) and (pointer: coarse) {
+          astro-dev-toolbar {
+            display: none;
+          }
+        }
+      </style>
+    ) : null}
   </head>
   <body>
     <div class="shell">
