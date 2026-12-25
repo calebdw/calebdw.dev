@@ -7,7 +7,7 @@ npm install
 npm run dev
 ```
 
-`dev` listens on the LAN (`--host`). Build is `npm run build` → `dist`.
+`dev` listens on the LAN (`--host`). Phones only allow the share menu and a few other features over https, so to test those run `npm run dev:https` as well and open the address it prints. It needs `mkcert`, and the phone will warn about the certificate. Build is `npm run build` → `dist`.
 
 ## Writing
 

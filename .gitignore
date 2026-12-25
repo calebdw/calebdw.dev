@@ -5,6 +5,9 @@ dist/
 # deps
 node_modules/
 
+# local https certificate
+.certs/
+
 # env
 .env
 .env.*
