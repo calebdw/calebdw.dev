@@ -288,7 +288,11 @@ export function initPalette() {
   const setMode = (name: "NORMAL" | "INSERT" | "VISUAL") => {
     status?.classList.toggle("is-insert", name === "INSERT");
     status?.classList.toggle("is-visual", name === "VISUAL");
-    if (modeEl) modeEl.textContent = name;
+    if (!modeEl) return;
+    const rest = document.createElement("span");
+    rest.className = "hide-sm";
+    rest.textContent = name.slice(1);
+    modeEl.replaceChildren(name.slice(0, 1), rest);
   };
 
   const syncVisual = () => {

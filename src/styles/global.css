@@ -2277,6 +2277,10 @@ a.card:hover {
 
   .mode {
     margin-left: -0.7rem;
+    justify-content: center;
+    width: var(--status);
+    padding: 0;
+    letter-spacing: 0;
   }
 
   .status-pct {

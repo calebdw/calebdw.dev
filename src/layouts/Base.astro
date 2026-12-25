@@ -111,14 +111,14 @@ const ft = fts[ext] ?? { label: ext || "text", icon: "\uF15B" };
         <slot />
       </main>
       <footer class="statusline" data-statusline data-file={file}>
-        <span class="mode">NORMAL</span>
+        <span class="mode">N<span class="hide-sm">ORMAL</span></span>
         <span class="status-mid"><b>{file}</b></span>
         <span class="status-right">
           <span class="hide-sm">utf-8</span>
           <span class="hide-sm status-seg nerd" title="unix">{"\uE712"}</span>
-          <span class={`status-ft ft-${ft.label}`}>
+          <span class={`status-ft ft-${ft.label}`} title={ft.label}>
             <span class="nerd">{ft.icon}</span>
-            {ft.label}
+            <span class="hide-sm">{ft.label}</span>
           </span>
           <span class="status-pct" data-scroll>0%</span>
         </span>
