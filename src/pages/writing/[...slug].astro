@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import InlineCode from "@/components/InlineCode.astro";
+import PostNav from "@/components/PostNav.astro";
 import Tags from "@/components/Tags.astro";
 import Toc from "@/components/Toc.astro";
 import Base from "@/layouts/Base.astro";
@@ -36,6 +37,7 @@ const hasToc = headings.filter((heading) => heading.depth === 2).length > 2;
 >
   <article class="post">
     <header class="post-head">
+      <PostNav />
       <p class="post-meta">
         {published ? <time datetime={published.toISOString()}>{formatDate(published)}</time> : <span class="post-draft">draft</span>}
         <span>{readingMinutes(post.body)} min read</span>
@@ -62,11 +64,7 @@ const hasToc = headings.filter((heading) => heading.depth === 2).length > 2;
       <Content />
     </div>
     <footer class="post-foot">
-      <a href="/writing">← All writing</a>
-      <button type="button" class="share" data-share>
-        <span class="share-touch">Share</span>
-        <span class="share-keys"><kbd>yy</kbd> copy link</span>
-      </button>
+      <PostNav />
     </footer>
   </article>
   {LinkPreview ? <LinkPreview /> : null}
