@@ -2189,8 +2189,20 @@ a.card:hover {
     align-items: center;
   }
 
-  .hide-sm {
+  .hide-sm,
+  .status-right > .hide-sm {
     display: none;
+  }
+
+  .status-right > .status-ft {
+    justify-content: center;
+    width: var(--status);
+    padding: 0;
+  }
+
+  .status-ft .nerd {
+    justify-content: flex-start;
+    width: 0.92em;
   }
 
   .chrome {
