@@ -63,35 +63,36 @@ const LinkPreview = import.meta.env.DEV
           <h2>writing</h2>
           <a href="/writing">:e writing.rss</a>
         </div>
-        <div class="cards latest">
+        <ul class="latest">
           {posts.map((post) => (
-            <a class="card" href={post.href}>
-              <div class="posts-meta">
-                {post.published ? (
-                  <time datetime={post.published.toISOString()}>{formatDate(post.published)}</time>
-                ) : (
-                  <span class="post-draft">draft</span>
-                )}
-                <span>{post.minutes} min read</span>
-                {post.venue ? <span>{post.venue}</span> : null}
-              </div>
-              <h3>
-                {post.title}
-                {post.venue ? (
-                  <>
-                    {"\u00A0"}<span class="ext" role="img" aria-label="external link">↗</span>
-                  </>
-                ) : null}
-              </h3>
-              <p><InlineCode text={post.description} /></p>
-              <ul class="tags">
-                {post.tags.map((tag) => (
-                  <li>#{tag}</li>
-                ))}
-              </ul>
-            </a>
+            <li>
+              <a href={post.href}>
+                <div class="latest-meta">
+                  {post.published ? (
+                    <time datetime={post.published.toISOString()}>{formatDate(post.published)}</time>
+                  ) : (
+                    <span class="post-draft">draft</span>
+                  )}
+                  <span>{post.minutes} min read</span>
+                </div>
+                <h3>
+                  {post.title}
+                  {post.venue ? (
+                    <>
+                      {"\u00A0"}<span class="ext" role="img" aria-label="external link">↗</span>
+                    </>
+                  ) : null}
+                </h3>
+                <p><InlineCode text={post.description} /></p>
+                <ul class="tags">
+                  {post.tags.map((tag) => (
+                    <li>#{tag}</li>
+                  ))}
+                </ul>
+              </a>
+            </li>
           ))}
-        </div>
+        </ul>
       </>
     ) : null
   }
