@@ -1,11 +1,11 @@
 ---
 title: "22k Laravel Pest tests: 24 minutes to under 2"
-description: And no, I didn't shard it or throw more cores at it. It was already running in parallel. This was all profiling, deleting tests that weren't needed, and cutting out wasted work.
+description: No, I didn't shard it or throw more cores at it. It was already running in parallel. This was all profiling, deleting tests that weren't needed, and cutting out wasted work.
 published:
 tags: [laravel, pest, testing, performance]
 ---
 
-Two weeks ago, a full run of our test suite would take **24 minutes and 28 seconds** on my laptop. Now it takes **1 minute and 52 seconds** on the same laptop with the same 16 processes.
+Not long ago, a full run of our test suite would take **24 minutes and 28 seconds** on my laptop. Now it takes **1 minute and 52 seconds** on the same laptop with the same 16 processes.
 
 The suite started with about 22k tests and ended up with just under 20k, because it turns out we didn't need all of them. That helped, but most of the time I saved came from making the rest of them do less work.
 
@@ -143,7 +143,7 @@ If you only have a minute, here's what to look for:
 - [Delete the tests you don't need.](#delete-your-tests-no-seriously) No, seriously.
 - [Clean up the tests you keep](#clean-up-the-tests-you-keep) by dropping extra assertions.
 - [Profile an empty test](#profile-an-empty-test), since every test pays for what it does.
-- [Boot the application once](#boot-the-application-once) per process, not once per test.
+- [Boot the application once](#boot-the-application-once) per process. If I started over, I'd do this first.
 - [Keep your database connections open](#keep-your-database-connections-open) between tests.
 - [Use unit tests](#move-what-you-can-to-unit-tests) when you don't need the whole application.
 - [Call your listeners directly](#call-your-listeners-directly) instead of firing the event.
@@ -180,7 +180,7 @@ Table: The full suite on my laptop with 16 processes and Xdebug off
 | Eight  |                 2:13 | Garbage collection                                       |
 | Nine   |             **1:52** | Booting the application once, plus some smaller fixes    |
 
-[^old-code]: Includes about four minutes of failures from running the old code with newer assets.
+[^old-code]: A little inflated, since some tests timed out in this run. It's still about 11 times faster without them.
 
 [^estimate]: An estimate, since I only timed round one with Xdebug on.
 
@@ -306,7 +306,7 @@ Look at the controller and there it is. You need that permission to see the page
 
 Now do that for every endpoint you have. All you're really doing is testing your permission system over and over again, and that should already have its own tests. You're also logging in a user and making a request every time, which [isn't cheap](#use-the-cheapest-test-you-can). And if you ever decide that page needs a different permission, now you have to go update the test, too.
 
-I deleted **597 tests** like that. If something is really sensitive, then sure, write a test for it. But not every page and every endpoint needs one when you can just look at the code and see it.
+I deleted **597 tests** like that. They would catch somebody forgetting the `#[Authorize]`, but that's easy to spot when you review the code. If something is really sensitive, then sure, write a test for it. But not every page and every endpoint needs one when you can just look at the code and see it.
 
 ### So what should you test?
 
@@ -430,7 +430,7 @@ abstract class TestCase extends BaseTestCase
 
 ## Keep your database connections open
 
-Laravel closes its database connections after every test and opens new ones for the next. Each connection to Postgres took us about 8 ms, almost all of it checking the password, and every test was opening three.
+Laravel closes its database connections after every test and opens new ones for the next. Each connection to Postgres took us about 8 ms, a lot of it checking the password, and every test was opening three.
 
 Your tests roll everything back anyway, so there's no reason they can't share a connection. I opened [a pull request](https://github.com/laravel/framework/pull/63162) that adds a trait for it:
 
@@ -600,7 +600,7 @@ And a few things that make them easier to move:
 
 ### Call your listeners directly
 
-This one was huge for us. Say you have a listener that sends a receipt when an invoice gets paid, unless the customer doesn't want them:
+This one was huge for us. Say you have a listener that sends a receipt when an invoice gets paid, as long as the customer wants them:
 
 ```php
 final class SendReceipt
@@ -764,7 +764,7 @@ I'd fake this stuff by default and have the few tests that need the real thing a
 > );
 > ```
 >
-> Keep a test or two that run the real program, right around the class that calls it. Everything else can use the fake.
+> Keep a test or two that run the real program, right around the class that calls it. Everything else can use the fake. If your code reads the file afterwards, have your fake create one.
 
 ## Create fewer records
 
@@ -926,7 +926,7 @@ A test that sleeps is just sitting there doing nothing. If you're waiting for so
   expect(Cache::get('code'))->toBeNull();
 ```
 
-Your code might be sleeping too, like when it retries a failed request. [@jackbayliss1996](https://x.com/jackbayliss1996) just added [`Sleep::preventStraySleeping()`](https://github.com/laravel/framework/pull/62987) in Laravel 13.49, which makes your tests fail when that happens, so go check it out.
+Your code might be sleeping too, like when it retries a failed request. [@jackbayliss1996](https://x.com/jackbayliss1996) just added [`Sleep::preventStraySleeping()`](https://github.com/laravel/framework/pull/62987) in Laravel 13.49, which makes your tests fail when that happens. I turned it on for ours and found out that **every failed login was waiting 200 ms**. It only catches Laravel's `Sleep` class, though, not PHP's own `sleep()`.
 
 ### Browser tests already wait for you
 
@@ -1087,16 +1087,16 @@ Some of what I found wasn't our code at all. Rather than keep a pile of workarou
 
 Table: Merged, and useful in any test suite
 
-| Pull request                                                                       | What it does                                                                                  | Measured                             |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------ |
-| [octane#1209](https://github.com/laravel/octane/pull/1209)                         | Boots the application once for all tests                                                      | 63% less time in a new app           |
-| [framework#63065](https://github.com/laravel/framework/pull/63065)                 | `WithCachedCommands`: finds commands once                                                     | 680 → 48 µs per kernel               |
-| [framework#63070](https://github.com/laravel/framework/pull/63070)                 | `WithCachedEvents`: finds listeners once                                                      | 296 → 8 µs per application           |
-| [framework#63077](https://github.com/laravel/framework/pull/63077)                 | Checks that a parallel worker's database exists once, not before every test                   | 18,352 fewer queries a run           |
-| [framework#63063](https://github.com/laravel/framework/pull/63063)                 | Fails a test that ends its own transaction (Laravel 14)                                       |                                      |
-| [framework#63087](https://github.com/laravel/framework/pull/63087)                 | Gives children made with a factory's `has()` their parent, if the relation uses `chaperone()` | A query less per child that reads it |
-| [framework#63088](https://github.com/laravel/framework/pull/63088)                 | Does the same for `for()` (Laravel 14)                                                        | A query less per child that reads it |
-| [pest-plugin-browser#355](https://github.com/pestphp/pest-plugin-browser/pull/355) | Pauses between retries of a browser assertion                                                 | Half the CPU time in its own suite   |
+| Pull request                                                                       | What it does                                                                                  | Measured                               |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------- |
+| [octane#1209](https://github.com/laravel/octane/pull/1209)                         | Boots the application once for all tests                                                      | 63% less time in a new app             |
+| [framework#63065](https://github.com/laravel/framework/pull/63065)                 | `WithCachedCommands`: finds commands once                                                     | 680 → 48 µs per kernel                 |
+| [framework#63070](https://github.com/laravel/framework/pull/63070)                 | `WithCachedEvents`: finds listeners once                                                      | 296 → 8 µs per application             |
+| [framework#63077](https://github.com/laravel/framework/pull/63077)                 | Checks that a parallel worker's database exists once, not before every test                   | 18,352 fewer queries a run             |
+| [framework#63063](https://github.com/laravel/framework/pull/63063)                 | Fails a test that ends its own transaction (Laravel 14)                                       |                                        |
+| [framework#63087](https://github.com/laravel/framework/pull/63087)                 | Gives children made with a factory's `has()` their parent, if the relation uses `chaperone()` | One less query per child that reads it |
+| [framework#63088](https://github.com/laravel/framework/pull/63088)                 | Does the same for `for()` (Laravel 14)                                                        | One less query per child that reads it |
+| [pest-plugin-browser#355](https://github.com/pestphp/pest-plugin-browser/pull/355) | Pauses between retries of a browser assertion                                                 | Half the CPU time in its own suite     |
 
 </details>
 
@@ -1217,7 +1217,7 @@ Only ask when there's logic that could really be wrong.
 
 ## Start with one empty test
 
-I know this is a lot, but you don't have to do all of it, and you definitely don't have to do it all at once. You don't need to be stuck at 24 minutes for it to be worth doing, either. If you can get a five minute suite down to two, you'll notice it every time you run your tests.
+I know this is a lot, but you don't have to do all of it, and you definitely don't have to do it all at once. You don't need to be stuck at 24 minutes for it to be worth doing, either. If you can get a five-minute suite down to two, you'll notice it every time you run your tests.
 
 There wasn't one big trick that got us here. It took nine rounds, and a lot of what I fixed was easy to miss because no single test looked that bad. It was just a bunch of small, wasteful things that we were doing 20k times.
 
