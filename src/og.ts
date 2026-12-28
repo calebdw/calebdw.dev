@@ -25,13 +25,13 @@ let assets: Promise<{ fonts: Font[]; portrait: string }> | undefined;
 async function loadAssets() {
   const [title, mono, portrait] = await Promise.all([
     fontFile("outfit/files/outfit-latin-600-normal"),
-    fontFile("ibm-plex-mono/files/ibm-plex-mono-latin-400-normal"),
-    sharp(join(process.cwd(), "src/assets/headshot.webp")).resize(560, 560).png().toBuffer(),
+    fontFile("ibm-plex-mono/files/ibm-plex-mono-latin-600-normal"),
+    sharp(join(process.cwd(), "src/assets/headshot.webp")).resize(640, 640).png().toBuffer(),
   ]);
   return {
     fonts: [
       { name: "Outfit", data: title, weight: 600 as const, style: "normal" as const },
-      { name: "Plex", data: mono, weight: 400 as const, style: "normal" as const },
+      { name: "Plex", data: mono, weight: 600 as const, style: "normal" as const },
     ],
     portrait: `data:image/png;base64,${portrait.toString("base64")}`,
   };
@@ -62,13 +62,13 @@ export async function renderCard(title: string, ...details: string[]) {
       el(
         "div",
         {
-          height: 76,
+          height: 84,
           padding: "0 64px",
           alignItems: "center",
           backgroundColor: "#16161e",
           borderBottom: "2px solid #3b4261",
           fontFamily: "Plex",
-          fontSize: 28,
+          fontSize: 36,
         },
         [el("span", { color: "#7aa2f7" }, "~"), el("span", {}, site.handle)],
       ),
@@ -76,12 +76,12 @@ export async function renderCard(title: string, ...details: string[]) {
         "div",
         {
           flex: 1,
-          padding: "0 64px 64px",
+          padding: "0 64px",
           alignItems: "center",
           justifyContent: "space-between",
         },
         [
-          el("div", { width: 730, flexDirection: "column" }, [
+          el("div", { width: 720, flexDirection: "column" }, [
             el(
               "div",
               {
@@ -97,10 +97,10 @@ export async function renderCard(title: string, ...details: string[]) {
               el(
                 "div",
                 {
-                  marginTop: i === 0 ? 30 : 12,
+                  marginTop: i === 0 ? 32 : 12,
                   fontFamily: "Plex",
-                  fontSize: 28,
-                  color: i === 0 ? "#a9b1d6" : "#737aa2",
+                  fontSize: details.length === 1 ? 48 : 32,
+                  color: i === 0 ? "#7dcfff" : "#a9b1d6",
                 },
                 detail,
               ),
@@ -108,9 +108,9 @@ export async function renderCard(title: string, ...details: string[]) {
           ]),
           el(
             "img",
-            { width: 280, height: 280, borderRadius: 145, border: "5px solid #7aa2f7" },
+            { width: 320, height: 320, borderRadius: 165, border: "5px solid #7aa2f7" },
             undefined,
-            { src: portrait, width: 280, height: 280 },
+            { src: portrait, width: 320, height: 320 },
           ),
         ],
       ),
