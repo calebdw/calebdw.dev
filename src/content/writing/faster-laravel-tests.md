@@ -381,7 +381,7 @@ I picked up a few things about profiling along the way:
 
 Laravel builds a brand new application for every single test. I spent eight rounds making that faster before I finally asked why we were even doing it ~20k times in the first place.
 
-**Octane already solved this for web requests**. It boots the application once, gives each request its own copy, and cleans up afterwards. Tests aren't all that different, so I wrote a trait that does the same thing for them, and it's been [merged into Octane](https://github.com/laravel/octane/pull/1209):
+**Octane already solved this for web requests**. It boots the application once, gives each request its own copy, and cleans up afterwards. Tests aren't all that different, so I wrote a trait that does the same thing for them:
 
 ```php
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
@@ -432,7 +432,7 @@ abstract class TestCase extends BaseTestCase
 
 Laravel closes its database connections after every test and opens new ones for the next. Each connection to Postgres took us about 8 ms, a lot of it checking the password, and every test was opening three.
 
-Your tests roll everything back anyway, so there's no reason they can't share a connection. I opened [a pull request](https://github.com/laravel/framework/pull/63162) that adds a trait for it:
+Your tests roll everything back anyway, so there's no reason they can't share a connection. I wrote a trait for it:
 
 ```php
 abstract class TestCase extends BaseTestCase
@@ -451,7 +451,7 @@ In a new Laravel app on Postgres, that took 500 small tests from 10.2 seconds to
 > MySQL waits on the disk at the end of every transaction, even the ones your tests roll back. Setting `innodb_flush_log_at_trx_commit = 2` gets rid of most of that. Only do this on a database you use for testing, since you can lose data if the machine crashes.
 
 > [!NOTE]
-> This only works with `RefreshDatabase` or `DatabaseTransactions`, since those are the ones that roll your tests back. The pull request also hasn't been merged yet, so the trait could still change. For now, you can do about the same thing yourself.
+> The trait will be in the next release of Laravel after 13.49. Until then, you can do about the same thing yourself. Either way, it only works with `RefreshDatabase` or `DatabaseTransactions`, since those are the ones that roll your tests back.
 
 <details>
 <summary>How to do it without the trait</summary>
@@ -1080,23 +1080,24 @@ This only works on Postgres, and your tests should use `DatabaseTransactions`. I
 
 ## What I sent upstream
 
-Some of what I found wasn't our code at all. Rather than keep a pile of workarounds in our app, I sent those fixes to the packages they belonged in so everybody gets them. As of this writing, 23 have been merged across Laravel, Octane, Passport, Carbon and Pest.
+Some of what I found wasn't our code at all. Rather than keep a pile of workarounds in our app, I sent those fixes to the packages they belonged in so everybody gets them. As of this writing, 24 have been merged across Laravel, Octane, Passport, Carbon and Pest.
 
 <details>
-<summary>8 that help any test suite</summary>
+<summary>9 that help any test suite</summary>
 
 Table: Merged, and useful in any test suite
 
-| Pull request                                                                       | What it does                                                                                  | Measured                               |
-| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------- |
-| [octane#1209](https://github.com/laravel/octane/pull/1209)                         | Boots the application once for all tests                                                      | 63% less time in a new app             |
-| [framework#63065](https://github.com/laravel/framework/pull/63065)                 | `WithCachedCommands`: finds commands once                                                     | 680 → 48 µs per kernel                 |
-| [framework#63070](https://github.com/laravel/framework/pull/63070)                 | `WithCachedEvents`: finds listeners once                                                      | 296 → 8 µs per application             |
-| [framework#63077](https://github.com/laravel/framework/pull/63077)                 | Checks that a parallel worker's database exists once, not before every test                   | 18,352 fewer queries a run             |
-| [framework#63063](https://github.com/laravel/framework/pull/63063)                 | Fails a test that ends its own transaction (Laravel 14)                                       |                                        |
-| [framework#63087](https://github.com/laravel/framework/pull/63087)                 | Gives children made with a factory's `has()` their parent, if the relation uses `chaperone()` | One less query per child that reads it |
-| [framework#63088](https://github.com/laravel/framework/pull/63088)                 | Does the same for `for()` (Laravel 14)                                                        | One less query per child that reads it |
-| [pest-plugin-browser#355](https://github.com/pestphp/pest-plugin-browser/pull/355) | Pauses between retries of a browser assertion                                                 | Half the CPU time in its own suite     |
+| Pull request                                                                       | What it does                                                                                  | Measured                                 |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| [octane#1209](https://github.com/laravel/octane/pull/1209)                         | Boots the application once for all tests                                                      | 63% less time in a new app               |
+| [framework#63162](https://github.com/laravel/framework/pull/63162)                 | `WithCachedConnections`: keeps database connections open between tests                        | 10.21 → 3.48 s for 500 tests on Postgres |
+| [framework#63065](https://github.com/laravel/framework/pull/63065)                 | `WithCachedCommands`: finds commands once                                                     | 680 → 48 µs per kernel                   |
+| [framework#63070](https://github.com/laravel/framework/pull/63070)                 | `WithCachedEvents`: finds listeners once                                                      | 296 → 8 µs per application               |
+| [framework#63077](https://github.com/laravel/framework/pull/63077)                 | Checks that a parallel worker's database exists once, not before every test                   | 18,352 fewer queries a run               |
+| [framework#63063](https://github.com/laravel/framework/pull/63063)                 | Fails a test that ends its own transaction (Laravel 14)                                       |                                          |
+| [framework#63087](https://github.com/laravel/framework/pull/63087)                 | Gives children made with a factory's `has()` their parent, if the relation uses `chaperone()` | One less query per child that reads it   |
+| [framework#63088](https://github.com/laravel/framework/pull/63088)                 | Does the same for `for()` (Laravel 14)                                                        | One less query per child that reads it   |
+| [pest-plugin-browser#355](https://github.com/pestphp/pest-plugin-browser/pull/355) | Pauses between retries of a browser assertion                                                 | Half the CPU time in its own suite       |
 
 </details>
 
@@ -1138,13 +1139,12 @@ Table: Merged into Pest's Rector plugin
 </details>
 
 <details>
-<summary>5 that were still open when I published this</summary>
+<summary>4 that were still open when I published this</summary>
 
 Table: Not merged when I published this
 
 | Pull request                                                                        | What it does                                                                       | Measured                                  |
 | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------- |
-| [framework#63162](https://github.com/laravel/framework/pull/63162)                  | `WithCachedConnections`: keeps database connections open between tests             | 10.21 → 3.48 s for 500 tests on Postgres  |
 | [modular#150](https://github.com/InterNACHI/modular/pull/150)                       | Can remember the modules it finds instead of looking for them in every test        | 35 → 7 ms per application with 25 modules |
 | [bypass-finals#85](https://github.com/dg/bypass-finals/pull/85)                     | Leaves OPcache on when it's safe to                                                | About 2% of test CPU time                 |
 | [laravel-impersonate#244](https://github.com/404labfr/laravel-impersonate/pull/244) | Respects your login timebox setting, so failed logins don't have to sleep in tests | 203 → 8.5 ms per failed login             |
